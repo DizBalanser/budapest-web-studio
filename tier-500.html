@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KÖRÚT · Specialty Coffee &amp; Brunch (€500 Brand Pro Demo)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    body.light-cafe { background: #f6f1e9; color: #1d1714; }
+    .cafe-hero {
+      padding: clamp(2.8rem, 6vw, 4.5rem) 0;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: clamp(1.5rem, 4vw, 3.2rem);
+      align-items: center;
+    }
+    .cafe-hero h1 { font-size: clamp(2.6rem, 5.5vw, 4.4rem); line-height: 0.98; color: #1d1714; margin: 0.5rem 0 1rem; }
+    .cafe-hero h1 em { color: #2e7d5b; font-style: italic; }
+    .cafe-lead { color: #5b4f47; margin: 0 0 1.5rem; max-width: 48ch; }
+    .cafe-hero-frame {
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 24px 54px rgba(29, 23, 20, 0.14);
+      border: 1px solid #dfd3c3;
+    }
+    .cafe-hero-frame img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
+    .cafe-tag {
+      display: inline-block;
+      padding: 0.25rem 0.72rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      background: rgba(46, 125, 91, 0.12);
+      color: #216145;
+    }
+    .cafe-band { background: #fffdf9; border-top: 1px solid #e6dccd; border-bottom: 1px solid #e6dccd; padding: clamp(2.8rem, 6vw, 4.4rem) 0; }
+    .cafe-filters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1.25rem 0 1.75rem; }
+    .filter-chip {
+      padding: 0.45rem 0.95rem;
+      border-radius: 999px;
+      border: 1px solid #d9cbb8;
+      background: #f9f5ee;
+      color: #463b34;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+    .filter-chip[aria-pressed="true"] { background: #1d1714; border-color: #1d1714; color: #f6f1e9; }
+    .cafe-menu-grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
+    .cafe-card {
+      background: #fff;
+      border: 1px solid #e5d9c8;
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 10px 26px rgba(29, 23, 20, 0.05);
+    }
+    .cafe-card img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
+    .cafe-card-body { padding: 1rem 1.1rem 1.2rem; display: flex; flex-direction: column; gap: 0.45rem; flex: 1; }
+    .cafe-card-top { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; }
+    .cafe-card-top h3 { font-size: 1.35rem; color: #1d1714; }
+    .cafe-price { font-weight: 800; color: #216145; white-space: nowrap; }
+    .cafe-card p { margin: 0; color: #675a52; font-size: 0.88rem; flex: 1; }
+    .diet-row { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.35rem; }
+    .diet-pill { font-size: 0.68rem; font-weight: 800; padding: 0.16rem 0.5rem; border-radius: 6px; background: #efe7da; color: #54463b; }
+    .team-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; margin-top: 1.5rem; }
+    .team-card { background: #fffdf9; border: 1px solid #e5d9c8; border-radius: 16px; padding: 1.3rem; }
+    .team-avatar {
+      width: 52px; height: 52px; border-radius: 14px; background: #1d1714; color: #d4a84f;
+      display: grid; place-items: center; font-family: var(--serif); font-size: 1.45rem; font-weight: 700; margin-bottom: 0.8rem;
+    }
+    .team-card h3 { font-size: 1.35rem; color: #1d1714; }
+    .team-role { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #216145; margin: 0.2rem 0 0.5rem; }
+    .team-card p { margin: 0; color: #5b4f47; font-size: 0.88rem; }
+    .booking-box {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 1.5rem;
+      background: #1d1714;
+      color: #f6f1e9;
+      border-radius: 20px;
+      padding: clamp(1.5rem, 4vw, 2.5rem);
+      margin: clamp(2.5rem, 5vw, 4rem) auto;
+    }
+    .booking-box input, .booking-box select {
+      width: 100%; min-height: 44px; padding: 0.5rem 0.75rem; border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.2); background: rgba(255, 255, 255, 0.08); color: #fff; font: inherit;
+    }
+    .booking-box option { color: #1d1714; }
+    .booking-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.7rem; margin: 1rem 0; }
+    @media (max-width: 900px) {
+      .cafe-hero, .cafe-menu-grid, .team-grid, .booking-box, .booking-fields { grid-template-columns: 1fr; }
+    }
+  </style>
+  <script defer src="tier-500.js"></script>
+</head>
+<body class="light-cafe">
+  <header class="pitch-bar">
+    <div class="pitch-bar-inner">
+      <a class="studio-brand" href="./">
+        <span class="studio-dot" aria-hidden="true"></span>
+        <span>€500 BRAND PRO DEMO</span>
+      </a>
+      <nav class="pitch-nav" aria-label="Packages">
+        <a class="nav-pill" href="./">← Packages</a>
+        <a class="nav-pill is-active" href="tier-500.html">€500 Demo</a>
+        <a class="nav-pill" href="tier-800.html">€800 3D/4D Demo</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="cafe-hero container">
+      <div>
+        <span class="cafe-tag">KÖRÚT · SPECIALTY COFFEE &amp; BRUNCH · BUDAPEST</span>
+        <h1>Single-Origin Pour, <em>Warm Sourdough.</em></h1>
+        <p class="cafe-lead">
+          Fresh morning croissants, all-day avocado brunch, oat-milk flat whites, and roasted light-medium beans just steps off the Grand Boulevard.
+        </p>
+        <div class="contact-ctas">
+          <a class="btn-primary" href="#cafe-menu">Browse Menu &amp; Filters</a>
+          <a class="btn-secondary" style="color:#1d1714;border-color:#c6b6a2;background:#fff" href="#cafe-book">Reserve a Table</a>
+        </div>
+      </div>
+      <div class="cafe-hero-frame">
+        <img src="assets/brunch-plate.webp" width="960" height="640" alt="Artisan sourdough avocado brunch and matcha latte">
+      </div>
+    </section>
+
+    <section id="cafe-menu" class="cafe-band">
+      <div class="container">
+        <span class="cafe-tag">SEASONAL MENU · ALLERGEN SMART FILTER</span>
+        <h2 style="font-size:clamp(2rem,4vw,3rem);margin-top:.4rem;color:#1d1714;">Specialty Drinks &amp; Brunch</h2>
+        <div class="cafe-filters" id="cafeFilters" role="tablist" aria-label="Menu filters"></div>
+        <ul class="cafe-menu-grid" id="cafeGrid"></ul>
+      </div>
+    </section>
+
+    <section class="container" style="padding-top:clamp(2.5rem,5vw,4rem);">
+      <span class="cafe-tag">MEET OUR BARISTAS &amp; KITCHEN</span>
+      <h2 style="font-size:clamp(2rem,4vw,2.8rem);margin-top:.4rem;color:#1d1714;">Crafted by People Who Care</h2>
+      <div class="team-grid">
+        <article class="team-card">
+          <div class="team-avatar">B</div>
+          <h3>Bence Tóth</h3>
+          <div class="team-role">Head Roaster &amp; Lead Barista</div>
+          <p>8 years dialing Ethiopian &amp; Colombian single origins on Victoria Arduino. Favorite order: Double V60 Guji.</p>
+        </article>
+        <article class="team-card">
+          <div class="team-avatar">D</div>
+          <h3>Dóra Kiss</h3>
+          <div class="team-role">Executive Brunch Chef</div>
+          <p>Builds our seasonal sourdough plates using local Budapest farmers’ market greens and organic poached eggs.</p>
+        </article>
+        <article class="team-card">
+          <div class="team-avatar">M</div>
+          <h3>Máté Varga</h3>
+          <div class="team-role">Artisan Pastry Baker</div>
+          <p>Ferments 48-hour laminated Normandy-butter croissants and pistachio-cardamom rolls fresh at 06:00 daily.</p>
+        </article>
+      </div>
+
+      <div id="cafe-book" class="booking-box">
+        <div>
+          <span class="cafe-tag" style="background:rgba(212,168,79,.2);color:#f2cf7e;">TABLE &amp; GROUP BOOKING</span>
+          <h2 style="font-size:clamp(1.8rem,3.5vw,2.5rem);margin:.5rem 0;color:#fff;">Book Your Morning Table</h2>
+          <p style="color:#c9bdb0;margin:0;">Instant reservation confirmation directly via WhatsApp or email — built for solo coffee breaks and weekend brunch groups.</p>
+          <form id="cafeForm">
+            <div class="booking-fields">
+              <input type="date" id="cDate" required>
+              <input type="time" id="cTime" value="10:30" required>
+              <select id="cGuests">
+                <option value="2">2 Guests</option>
+                <option value="4">4 Guests</option>
+                <option value="6">6 Guests</option>
+                <option value="10">10 Guests (Group)</option>
+              </select>
+            </div>
+            <button type="submit" class="btn-primary">Confirm Brunch Table →</button>
+            <p id="cResult" style="margin:.75rem 0 0;color:#8be0b7;font-size:.88rem;font-weight:700;" hidden></p>
+          </form>
+        </div>
+        <div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:1.35rem;display:flex;flex-direction:column;justify-content:center;gap:.45rem;">
+          <strong style="color:#f2cf7e;">€500 Package Highlights</strong>
+          <small style="color:#c9bdb0;">• Custom brand palette &amp; typography</small>
+          <small style="color:#c9bdb0;">• Dietary/allergen smart filters (Vegan / Oat / GF)</small>
+          <small style="color:#c9bdb0;">• Meet Our Team section for instant guest trust</small>
+          <small style="color:#c9bdb0;">• Full Google Search Console + .hu domain setup</small>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

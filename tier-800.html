@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AURA · 3D / 4D Motion Coffee Signature (€800 Flagship Demo)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    :root {
+      --aura-accent: #e8b85a;
+      --aura-glow: rgba(232, 184, 90, 0.24);
+      --aura-bg-tint: rgba(24, 18, 12, 0.72);
+    }
+    body.aura-4d {
+      background: #070606;
+      color: #f6f0e8;
+      overflow-x: hidden;
+    }
+    #canvas4d {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .aura-content { position: relative; z-index: 2; }
+    .hero-4d {
+      min-height: 92svh;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: clamp(1.5rem, 4vw, 3rem);
+      align-items: center;
+      padding: clamp(2.5rem, 6vw, 4.5rem) 0;
+    }
+    .hero-4d h1 {
+      font-size: clamp(2.8rem, 6.5vw, 5.2rem);
+      line-height: 0.96;
+      color: #fff;
+      margin: 0.6rem 0 1rem;
+    }
+    .hero-4d h1 em { color: var(--aura-accent); font-style: italic; transition: color 0.4s ease; }
+    .mood-bar {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin: 0 0 1.4rem;
+      padding: 0.35rem;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(10px);
+    }
+    .mood-btn {
+      padding: 0.45rem 0.9rem;
+      border-radius: 999px;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      transition: background-color 0.25s, color 0.25s;
+    }
+    .mood-btn[aria-pressed="true"] {
+      background: var(--aura-accent);
+      color: #0b0a09;
+    }
+    .stage-3d {
+      perspective: 1100px;
+      display: flex;
+      justify-content: center;
+    }
+    .tilt-stage {
+      position: relative;
+      width: min(100%, 490px);
+      border-radius: 24px;
+      transform-style: preserve-3d;
+      transition: transform 0.14s ease-out;
+      background: var(--aura-bg-tint);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.65), 0 0 60px var(--aura-glow);
+      padding: 0.85rem;
+    }
+    .tilt-stage img {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 3 / 2;
+      object-fit: cover;
+      border-radius: 16px;
+      transform: translateZ(18px);
+    }
+    .tilt-float-tag {
+      position: absolute;
+      left: 1.4rem;
+      bottom: 1.4rem;
+      padding: 0.65rem 0.95rem;
+      border-radius: 14px;
+      background: rgba(11, 10, 9, 0.86);
+      border: 1px solid var(--aura-accent);
+      backdrop-filter: blur(12px);
+      transform: translateZ(46px);
+      pointer-events: none;
+    }
+    .tilt-float-tag strong { display: block; font-size: 0.94rem; color: #fff; }
+    .tilt-float-tag small { color: var(--aura-accent); font-weight: 700; }
+    .glare {
+      position: absolute;
+      inset: 0;
+      border-radius: 24px;
+      pointer-events: none;
+      background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, 0.18), transparent 55%);
+      mix-blend-mode: screen;
+    }
+
+    /* Scroll-Choreographed 4D Chapters */
+    .chapters-wrap { padding: clamp(3rem, 7vw, 5.5rem) 0; }
+    .chapter-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1rem;
+      margin-top: 1.8rem;
+      perspective: 1200px;
+    }
+    .chapter-card {
+      padding: 1.4rem 1.2rem;
+      border-radius: 18px;
+      background: rgba(20, 18, 16, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(8px);
+      transform-style: preserve-3d;
+      will-change: transform, opacity;
+      transition: border-color 0.25s;
+    }
+    .chapter-card:hover { border-color: var(--aura-accent); }
+    .chapter-num { font-size: 0.76rem; font-weight: 800; letter-spacing: 0.16em; color: var(--aura-accent); }
+    .chapter-card h3 { font-size: 1.45rem; color: #fff; margin: 0.45rem 0 0.5rem; }
+    .chapter-card p { margin: 0; font-size: 0.88rem; color: var(--muted); }
+
+    /* Interactive 3D Signature Cards */
+    .cards-3d-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.35rem;
+      margin-top: 1.75rem;
+      perspective: 1200px;
+    }
+    .card-3d {
+      position: relative;
+      border-radius: 20px;
+      background: rgba(22, 19, 17, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+      transform-style: preserve-3d;
+      transition: transform 0.15s ease-out, border-color 0.2s;
+      padding: 0.75rem 0.75rem 1.2rem;
+    }
+    .card-3d:hover { border-color: var(--aura-accent); }
+    .card-3d img {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 3 / 2;
+      object-fit: cover;
+      border-radius: 14px;
+      transform: translateZ(16px);
+    }
+    .card-3d-price {
+      position: absolute;
+      top: 1.25rem;
+      right: 1.25rem;
+      padding: 0.3rem 0.72rem;
+      border-radius: 999px;
+      background: rgba(11, 10, 9, 0.88);
+      border: 1px solid var(--aura-accent);
+      color: var(--aura-accent);
+      font-weight: 800;
+      font-size: 0.8rem;
+      transform: translateZ(36px);
+    }
+    .card-3d-body { padding: 0.95rem 0.45rem 0; transform: translateZ(20px); }
+    .card-3d-body h3 { font-size: 1.4rem; color: #fff; margin-bottom: 0.3rem; }
+    .card-3d-body p { margin: 0; font-size: 0.86rem; color: var(--muted); }
+
+    /* Interactive 3D Metallic Pass */
+    .pass-section {
+      margin: clamp(3rem, 6vw, 5rem) auto;
+      padding: clamp(1.5rem, 4vw, 2.5rem);
+      border-radius: 24px;
+      background: linear-gradient(145deg, rgba(28, 22, 17, 0.92), rgba(11, 10, 9, 0.96));
+      border: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      align-items: center;
+    }
+    .metallic-card-wrap { perspective: 1000px; display: flex; justify-content: center; }
+    .metallic-card {
+      position: relative;
+      width: min(100%, 360px);
+      aspect-ratio: 1.58 / 1;
+      border-radius: 20px;
+      padding: 1.35rem;
+      background: linear-gradient(135deg, #272017 0%, #0f0d0b 52%, #3a2b17 100%);
+      border: 1px solid var(--aura-accent);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transform-style: preserve-3d;
+      transition: transform 0.14s ease-out;
+    }
+    .metallic-card .chip { width: 38px; height: 28px; border-radius: 6px; background: linear-gradient(135deg, #f3d78a, #9c7122); transform: translateZ(22px); }
+    .metallic-card .card-num { font-family: var(--serif); font-size: 1.5rem; letter-spacing: 0.08em; color: #f6e2a5; transform: translateZ(30px); }
+    .metallic-card .card-meta { display: flex; justify-content: space-between; font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); transform: translateZ(20px); }
+
+    @media (max-width: 960px) {
+      .hero-4d, .chapter-grid, .cards-3d-grid, .pass-section { grid-template-columns: 1fr; }
+    }
+  </style>
+  <script defer src="4d.js"></script>
+</head>
+<body class="aura-4d">
+  <canvas id="canvas4d" aria-hidden="true"></canvas>
+
+  <header class="pitch-bar">
+    <div class="pitch-bar-inner">
+      <a class="studio-brand" href="./">
+        <span class="studio-dot" aria-hidden="true"></span>
+        <span>€800 · 3D/4D SIGNATURE DEMO</span>
+      </a>
+      <nav class="pitch-nav" aria-label="Packages">
+        <a class="nav-pill" href="./">← Packages</a>
+        <a class="nav-pill" href="tier-500.html">€500 Demo</a>
+        <a class="nav-pill is-active" href="tier-800.html">€800 3D/4D Demo</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="aura-content">
+    <section class="hero-4d container">
+      <div>
+        <span class="eyebrow">AURA · 4D COFFEE &amp; PATISSERIE · BUDAPEST</span>
+        <h1>Coffee in <em id="moodWord">Golden Motion.</em></h1>
+        <p class="hub-lead" style="margin:0 0 1.4rem;text-align:left;" id="moodDesc">
+          Move your cursor or tilt &amp; scroll on mobile: real-time 3D particle physics, dynamic atmosphere morphing, and depth-layered hospitality crafted to win high-margin tourists.
+        </p>
+
+        <div class="mood-bar" role="group" aria-label="4D Atmosphere Switcher">
+          <button type="button" class="mood-btn" data-mood="amber" aria-pressed="true">01 Morning Amber</button>
+          <button type="button" class="mood-btn" data-mood="matcha" aria-pressed="false">02 Kyoto Matcha</button>
+          <button type="button" class="mood-btn" data-mood="velvet" aria-pressed="false">03 Velvet Night</button>
+        </div>
+
+        <div class="contact-ctas">
+          <a class="btn-primary" href="#depth-cards">Explore 3D Signature Cards</a>
+          <a class="btn-secondary" href="#vip-pass">3D VIP Member Card</a>
+        </div>
+      </div>
+
+      <div class="stage-3d">
+        <div class="tilt-stage" data-tilt="16">
+          <div class="glare"></div>
+          <img id="hero4dImg" src="assets/hero-latte-3d.webp" width="960" height="640" alt="AURA 4D espresso pour">
+          <div class="tilt-float-tag">
+            <strong id="hero4dTitle">Ethiopian Yirgacheffe Pour</strong>
+            <small id="hero4dSub">93°C · 28s Micro-Foam · 1 690 Ft</small>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapters-wrap container">
+      <span class="eyebrow">SCROLL-CHOREOGRAPHED DEPTH STORY</span>
+      <h2 style="font-size:clamp(2rem,4vw,3rem);color:#fff;">Four Dimensions of Craft</h2>
+      <div class="chapter-grid" id="chapterGrid">
+        <article class="chapter-card" data-depth="0">
+          <span class="chapter-num">01 / ORIGIN</span>
+          <h3>High-Altitude Harvest</h3>
+          <p>Traceable 2,100m micro-lots roasted in small weekly batches for bright floral aromatics.</p>
+        </article>
+        <article class="chapter-card" data-depth="1">
+          <span class="chapter-num">02 / ROAST</span>
+          <h3>Acoustic Crack Curve</h3>
+          <p>Precision convection roasting preserving honeyed sweetness without bitter ash notes.</p>
+        </article>
+        <article class="chapter-card" data-depth="2">
+          <span class="chapter-num">03 / EXTRACTION</span>
+          <h3>9-Bar Pressure Profiling</h3>
+          <p>Pre-infused velvety crema calibrated every morning to Budapest water mineralization.</p>
+        </article>
+        <article class="chapter-card" data-depth="3">
+          <span class="chapter-num">04 / TABLE RITUAL</span>
+          <h3>Sensory Table Service</h3>
+          <p>Hand-thrown matte ceramics, warm laminated pastry, and zero-rush ambiance.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="depth-cards" class="container" style="padding-bottom:2rem;">
+      <span class="eyebrow">INTERACTIVE 3D MENU CARDS (MOVE / TAP TO TILT)</span>
+      <h2 style="font-size:clamp(2rem,4vw,3rem);color:#fff;">Tactile Signature Creations</h2>
+      <div class="cards-3d-grid">
+        <article class="card-3d" data-tilt="14">
+          <div class="glare"></div>
+          <span class="card-3d-price">1 690 Ft</span>
+          <img src="assets/hero-latte-3d.webp" width="960" height="640" alt="Obsidian Tulip Flat White" loading="lazy">
+          <div class="card-3d-body">
+            <h3>Obsidian Tulip Flat White</h3>
+            <p>Washed Guji espresso suspended in oat or jersey silk microfoam.</p>
+          </div>
+        </article>
+        <article class="card-3d" data-tilt="14">
+          <div class="glare"></div>
+          <span class="card-3d-price">2 290 Ft</span>
+          <img src="assets/croissant-espresso.webp" width="960" height="640" alt="Normandy Croissant &amp; Cortado" loading="lazy">
+          <div class="card-3d-body">
+            <h3>48h Croissant &amp; Cortado</h3>
+            <p>27 crispy butter layers paired with warm Ecuadorian cacao dust &amp; cortado.</p>
+          </div>
+        </article>
+        <article class="card-3d" data-tilt="14">
+          <div class="glare"></div>
+          <span class="card-3d-price">3 690 Ft</span>
+          <img src="assets/brunch-plate.webp" width="960" height="640" alt="Sunrise Sourdough Brunch" loading="lazy">
+          <div class="card-3d-body">
+            <h3>Sunrise Sourdough Flight</h3>
+            <p>Poached organic eggs, lime avocado mash &amp; iced Uji matcha tonic.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="vip-pass" class="container">
+      <div class="pass-section">
+        <div>
+          <span class="eyebrow">INTERACTIVE 3D PASS &amp; TABLE BOOKING</span>
+          <h2 style="font-size:clamp(1.9rem,3.6vw,2.7rem);color:#fff;margin-bottom:.65rem;">Gift Cards &amp; VIP Reservations Built to Convert</h2>
+          <p style="color:var(--muted);margin:0 0 1.35rem;">
+            Guests interact directly with your metallic loyalty/gift card on desktop or mobile, then tap straight into WhatsApp or Google Maps to book brunch or buy a gift pass.
+          </p>
+          <a class="btn-primary" href="https://wa.me/36303879841?text=Hi%20Sanatbek%2C%20I%20want%20the%20%E2%82%AC800%203D%2F4D%20site%20for%20my%20business!" target="_blank" rel="noopener">Order This €800 Package →</a>
+        </div>
+        <div class="metallic-card-wrap">
+          <div class="metallic-card" data-tilt="20">
+            <div class="glare"></div>
+            <div class="chip"></div>
+            <div class="card-num">AURA · BLACK PASS</div>
+            <div class="card-meta">
+              <span>BUDAPEST CLUB</span>
+              <span>VALID 2026–2027</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

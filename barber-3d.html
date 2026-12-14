@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KRONOS · Luxury Barbershop 3D Cinema (€800+ Flagship Demo)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    :root {
+      --aura-accent: #d8a752;
+      --aura-glow: rgba(216, 167, 82, 0.25);
+    }
+    html { scroll-behavior: auto; }
+    body.aura-4d { background: #070606; color: #f6efe4; overflow-x: hidden; }
+    #webgl3d { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; display: block; }
+    .webgl-fallback { position: fixed; inset: 0; z-index: 0; background: radial-gradient(circle at 60% 40%, rgba(216, 167, 82, 0.16), rgba(7, 6, 6, 0.98) 70%); pointer-events: none; }
+    .aura-content { position: relative; z-index: 3; }
+
+    .cinema-progress-track { position: fixed; top: 0; left: 0; right: 0; height: 3px; background: rgba(255,255,255,0.08); z-index: 90; pointer-events: none; }
+    .cinema-progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--aura-accent), #ffe9be); box-shadow: 0 0 14px var(--aura-accent); }
+    .cinema-hud-bottom {
+      position: fixed; left: clamp(0.85rem, 3vw, 2rem); right: clamp(0.85rem, 3vw, 2rem); bottom: clamp(0.85rem, 2.5vw, 1.5rem);
+      z-index: 80; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; pointer-events: none;
+    }
+    .hud-pill {
+      pointer-events: auto; display: inline-flex; align-items: center; gap: 0.55rem; padding: 0.52rem 0.95rem; border-radius: 999px;
+      background: rgba(12, 10, 9, 0.84); border: 1px solid rgba(255,255,255,0.16); backdrop-filter: blur(12px);
+      font-size: 0.74rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ivory);
+    }
+    .hud-pill-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--aura-accent); box-shadow: 0 0 10px var(--aura-accent); }
+    .play-film-btn {
+      pointer-events: auto; display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.58rem 1.05rem; border-radius: 999px;
+      border: 1px solid var(--aura-accent); background: linear-gradient(135deg, rgba(216, 167, 82, 0.24), rgba(14, 11, 9, 0.94));
+      color: #fff; font-size: 0.78rem; font-weight: 800; letter-spacing: 0.05em; backdrop-filter: blur(12px);
+      box-shadow: 0 12px 28px rgba(0,0,0,0.55), 0 0 24px var(--aura-glow); transition: transform 0.2s, background 0.2s;
+    }
+    .play-film-btn:hover { transform: translateY(-2px); }
+    .play-film-btn.is-playing { background: var(--aura-accent); color: #0b0a09; }
+
+    .chapter-scene { min-height: 100svh; display: flex; align-items: center; padding: clamp(5rem, 9vw, 6.5rem) 0 clamp(5.5rem, 10vw, 7rem); }
+    .chapter-scene--right { justify-content: flex-end; }
+    .chapter-scene--split { align-items: flex-end; }
+    .glass-panel {
+      width: min(100%, 490px); padding: clamp(1.35rem, 3vw, 2.1rem); border-radius: 22px;
+      background: rgba(10, 9, 8, 0.74); border: 1px solid rgba(216, 167, 82, 0.18); backdrop-filter: blur(14px);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.55);
+    }
+    .glass-panel--wide { width: 100%; max-width: 1120px; background: transparent; border: 0; backdrop-filter: none; box-shadow: none; padding: 0; }
+    .hero-4d-title { font-size: clamp(2.65rem, 5.8vw, 4.7rem); line-height: 0.96; color: #fff; margin: 0.35rem 0 0.95rem; }
+    .hero-4d-title em, .chapter-heading em { color: var(--aura-accent); font-style: italic; transition: color 0.4s ease; }
+    .chapter-heading { font-size: clamp(2rem, 4.4vw, 3.3rem); line-height: 1.02; color: #fff; margin: 0.35rem 0 0.85rem; }
+
+    .mood-bar {
+      display: inline-flex; flex-wrap: wrap; gap: 0.4rem; margin: 0 0 1.25rem; padding: 0.32rem;
+      border-radius: 18px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.14);
+    }
+    .mood-btn { padding: 0.42rem 0.85rem; border-radius: 999px; border: 0; background: transparent; color: var(--muted); font-size: 0.76rem; font-weight: 700; transition: background-color 0.25s, color 0.25s; }
+    .mood-btn[aria-pressed="true"] { background: var(--aura-accent); color: #0b0a09; }
+
+    .telemetry-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.65rem; margin-top: 1.15rem; }
+    .telemetry-box { padding: 0.75rem 0.8rem; border-radius: 14px; background: rgba(255,255,255,0.04); border: 1px solid rgba(216, 167, 82, 0.14); }
+    .telemetry-box strong { display: block; font-family: var(--serif); font-size: 1.35rem; color: var(--aura-accent); line-height: 1.1; }
+    .telemetry-box span { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+
+    .explode-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: 1.2rem; }
+    .explode-callout { padding: 1.15rem 1.2rem; border-radius: 18px; background: rgba(11, 9, 8, 0.78); border: 1px solid rgba(216, 167, 82, 0.18); backdrop-filter: blur(12px); }
+    .explode-callout .tag { display: inline-block; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.14em; color: var(--aura-accent); margin-bottom: 0.35rem; }
+    .explode-callout h3 { font-size: 1.32rem; color: #fff; margin-bottom: 0.3rem; }
+    .explode-callout p { margin: 0; font-size: 0.84rem; color: var(--muted); }
+
+    .finale-wrap { position: relative; z-index: 4; background: linear-gradient(180deg, rgba(7,6,6,0) 0%, rgba(7,6,6,0.94) 12%, rgba(7,6,6,0.99) 100%); padding-top: 3rem; padding-bottom: 5.5rem; }
+    .cards-3d-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.35rem; margin-top: 1.75rem; perspective: 1200px; }
+    .card-3d {
+      position: relative; border-radius: 20px; background: rgba(20, 17, 15, 0.92); border: 1px solid rgba(216, 167, 82, 0.16);
+      overflow: hidden; transform-style: preserve-3d; transition: transform 0.15s ease-out, border-color 0.2s; padding: 0.75rem 0.75rem 1.2rem;
+    }
+    .card-3d:hover { border-color: var(--aura-accent); }
+    .card-3d img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 14px; transform: translateZ(16px); }
+    .card-3d-price {
+      position: absolute; top: 1.25rem; right: 1.25rem; padding: 0.3rem 0.72rem; border-radius: 999px;
+      background: rgba(11,10,9,0.88); border: 1px solid var(--aura-accent); color: var(--aura-accent); font-weight: 800; font-size: 0.8rem; transform: translateZ(36px);
+    }
+    .card-3d-body { padding: 0.95rem 0.45rem 0; transform: translateZ(20px); }
+    .card-3d-body h3 { font-size: 1.4rem; color: #fff; margin-bottom: 0.3rem; }
+    .card-3d-body p { margin: 0; font-size: 0.86rem; color: var(--muted); }
+    .glare { position: absolute; inset: 0; border-radius: 20px; pointer-events: none; background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255,255,255,0.18), transparent 55%); mix-blend-mode: screen; }
+
+    .pass-section {
+      margin: clamp(3rem, 6vw, 4.5rem) auto 0; padding: clamp(1.5rem, 4vw, 2.5rem); border-radius: 24px;
+      background: linear-gradient(145deg, rgba(28, 22, 17, 0.94), rgba(11, 10, 9, 0.98)); border: 1px solid var(--line);
+      display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: center;
+    }
+    .metallic-card-wrap { perspective: 1000px; display: flex; justify-content: center; }
+    .metallic-card {
+      position: relative; width: min(100%, 360px); aspect-ratio: 1.58 / 1; border-radius: 20px; padding: 1.35rem;
+      background: linear-gradient(135deg, #272017 0%, #0f0d0b 52%, #3a2b17 100%); border: 1px solid var(--aura-accent);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.75); display: flex; flex-direction: column; justify-content: space-between;
+      transform-style: preserve-3d; transition: transform 0.14s ease-out;
+    }
+    .metallic-card .chip { width: 38px; height: 28px; border-radius: 6px; background: linear-gradient(135deg, #f3d78a, #9c7122); transform: translateZ(22px); }
+    .metallic-card .card-num { font-family: var(--serif); font-size: 1.5rem; letter-spacing: 0.08em; color: #f6e2a5; transform: translateZ(30px); }
+    .metallic-card .card-meta { display: flex; justify-content: space-between; font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); transform: translateZ(20px); }
+
+    @media (max-width: 960px) {
+      .cards-3d-grid, .pass-section { grid-template-columns: 1fr; }
+      .explode-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.45rem; margin-top: 0.75rem; }
+      .explode-callout { padding: 0.6rem 0.65rem; border-radius: 14px; }
+      .explode-callout .tag { font-size: 0.58rem; margin-bottom: 0.2rem; }
+      .explode-callout h3 { font-size: 0.88rem; margin: 0; line-height: 1.15; }
+      .explode-callout p { display: none; }
+      .chapter-scene { align-items: flex-end; padding-top: 4.5rem; padding-bottom: 5.5rem; }
+      .chapter-scene--right { justify-content: flex-start; }
+      .glass-panel { width: 100%; }
+    }
+    @media (max-width: 520px) {
+      .hud-pill { font-size: 0.66rem; padding: 0.45rem 0.75rem; }
+      .play-film-btn { font-size: 0.72rem; padding: 0.5rem 0.85rem; }
+    }
+  </style>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
+  <script type="module" src="barber-3d.js"></script>
+</head>
+<body class="aura-4d">
+  <div class="cinema-progress-track" aria-hidden="true">
+    <div class="cinema-progress-fill" id="scrollProgressBar"></div>
+  </div>
+  <canvas id="webgl3d" aria-hidden="true"></canvas>
+  <div id="webglFallback" class="webgl-fallback" hidden aria-hidden="true"></div>
+
+  <header class="pitch-bar">
+    <div class="pitch-bar-inner">
+      <a class="studio-brand" href="./">
+        <span class="studio-dot" aria-hidden="true"></span>
+        <span>KRONOS · BARBER 3D CINEMA</span>
+      </a>
+      <nav class="pitch-nav" aria-label="Showcases">
+        <a class="nav-pill" href="./">← All Plans</a>
+        <a class="nav-pill" href="michelin-3d.html">Michelin 3D</a>
+        <a class="nav-pill is-active" href="barber-3d.html">Barber 3D</a>
+        <a class="nav-pill" href="kebab-3d.html">Turkish Grill 3D</a>
+        <a class="nav-pill" href="tier-800.html">Coffee 3D</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="cinema-hud-bottom">
+    <div class="hud-pill" id="hudChapter">
+      <span class="hud-pill-dot" aria-hidden="true"></span>
+      <span id="hudChapterText">01 / 05 · HERITAGE SALON</span>
+    </div>
+    <button type="button" class="play-film-btn" id="playFilmBtn" aria-pressed="false">
+      ▶ Play 14s Scroll Film
+    </button>
+  </div>
+
+  <main class="aura-content">
+    <div class="cinema-story" id="cinemaStory">
+      <section class="chapter-scene container" id="ch-1">
+        <div class="glass-panel">
+          <span class="eyebrow">GENTLEMAN'S ATELIER · KIRÁLY &amp; OKTOGON · PLAN 3</span>
+          <h1 class="hero-4d-title">Sharp Craft, <em id="moodWord">Brass Precision.</em></h1>
+          <p class="hub-lead" style="margin:0 0 1.15rem;text-align:left;" id="moodDesc">
+            Built to turn walk-ins and Instagram traffic into high-ticket bookings: scroll or tap Play Film to rotate, zoom, and deconstruct our custom 3D helical barber sculpture with Salonic &amp; WhatsApp instant booking.
+          </p>
+          <div class="mood-bar" role="group" aria-label="Lounge Lighting">
+            <button type="button" class="mood-btn" data-mood="brass" aria-pressed="true">01 Cognac Brass</button>
+            <button type="button" class="mood-btn" data-mood="crimson" aria-pressed="false">02 Heritage Red</button>
+            <button type="button" class="mood-btn" data-mood="chrome" aria-pressed="false">03 Stealth Chrome</button>
+          </div>
+          <div class="contact-ctas">
+            <a class="btn-primary" href="#ch-2">Inspect Craft 3D ↓</a>
+            <a class="btn-secondary" href="#vip-pass">Book &amp; Pricing</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="chapter-scene chapter-scene--right container" id="ch-2">
+        <div class="glass-panel">
+          <span class="eyebrow">CHAPTER 02 · MICRO-PRECISION ZOOM</span>
+          <h2 class="chapter-heading">Zero-Gap <em>Skin Fades.</em></h2>
+          <p style="margin:0;color:var(--muted);">
+            Real-time 3D camera swoop locks onto the spinning helical barber core and brushed champagne-brass crown while live booking metrics slide cleanly into view.
+          </p>
+          <div class="telemetry-strip">
+            <div class="telemetry-box"><strong>4.9 ★</strong><span>Google Maps</span></div>
+            <div class="telemetry-box"><strong>45 min</strong><span>Signature Cut</span></div>
+            <div class="telemetry-box"><strong>1-Tap</strong><span>Salonic Link</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="chapter-scene chapter-scene--split container" id="ch-3">
+        <div class="glass-panel glass-panel--wide">
+          <div style="max-width:520px;margin-bottom:0.8rem;">
+            <span class="eyebrow">CHAPTER 03 · 3D ARCHITECTURAL EXPLODE</span>
+            <h2 class="chapter-heading">Glass, Brass &amp; <em>Steel.</em></h2>
+          </div>
+          <div class="explode-grid">
+            <article class="explode-callout">
+              <span class="tag">LAYER 01 · BRASS CROWN</span>
+              <h3>Top Finial &amp; Collar</h3>
+              <p>Machined metallic brass dome lifts skyward on scroll with studio specular sheen.</p>
+            </article>
+            <article class="explode-callout">
+              <span class="tag">LAYER 02 · HELICAL CORE</span>
+              <h3>Spinning Obsidian Helix</h3>
+              <p>Black, ivory &amp; brushed-gold spiral column separates from the outer crystal cylinder.</p>
+            </article>
+            <article class="explode-callout">
+              <span class="tag">LAYER 03 · ORBITING RINGS</span>
+              <h3>Precision Gyro Rings</h3>
+              <p>Twin champagne-brass rings expand outward before snapping magnetically back.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="chapter-scene container" id="ch-4">
+        <div class="glass-panel">
+          <span class="eyebrow">CHAPTER 04 · CUSTOM BRAND LIGHTING</span>
+          <h2 class="chapter-heading">Match Your <em>Interior.</em></h2>
+          <p style="margin:0 0 1.1rem;color:var(--muted);">
+            Every barbershop on Tram 4/6 has its own vibe — re-skin colors, lighting, and barber profiles in hours without touching static templates.
+          </p>
+          <div class="mood-bar" role="group" aria-label="Salon Lighting Rig">
+            <button type="button" class="mood-btn" data-mood="brass" aria-pressed="true">Brass</button>
+            <button type="button" class="mood-btn" data-mood="crimson" aria-pressed="false">Crimson</button>
+            <button type="button" class="mood-btn" data-mood="chrome" aria-pressed="false">Chrome</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="chapter-scene chapter-scene--right container" id="ch-5">
+        <div class="glass-panel">
+          <span class="eyebrow">CHAPTER 05 · SALONIC &amp; WALK-IN FUNNEL</span>
+          <h2 class="chapter-heading">Higher Tickets <em>Every Chair.</em></h2>
+          <p style="margin:0 0 1.25rem;color:var(--muted);">
+            Position your studio as Budapest's premier grooming destination — justify 7 500+ Ft cuts and fill slow weekday afternoon slots automatically.
+          </p>
+          <a class="btn-primary" href="#barber-services">See Cuts &amp; Pricing ↓</a>
+        </div>
+      </section>
+    </div>
+
+    <div class="finale-wrap">
+      <section id="barber-services" class="container" style="padding-bottom:2rem;">
+        <span class="eyebrow">SERVICES, MASTER BARBERS &amp; STUDIO VIBE</span>
+        <h2 style="font-size:clamp(2rem,4vw,3rem);color:#fff;">Tailored Cuts &amp; Hot-Towel Rituals</h2>
+        <div class="cards-3d-grid">
+          <article class="card-3d" data-tilt="14">
+            <div class="glare"></div>
+            <span class="card-3d-price">7 500 Ft</span>
+            <img src="assets/barber-fade.webp" width="960" height="640" alt="Zero-Gap Skin Fade &amp; Styling" loading="lazy">
+            <div class="card-3d-body">
+              <h3>Precision Skin Fade &amp; Crop</h3>
+              <p>Detailed foil fade, shear crown sculpting, matte clay finish &amp; espresso on arrival.</p>
+            </div>
+          </article>
+          <article class="card-3d" data-tilt="14">
+            <div class="glare"></div>
+            <span class="card-3d-price">11 900 Ft</span>
+            <img src="assets/barber-interior.webp" width="960" height="640" alt="Heritage Barbershop Chair Full Package" loading="lazy">
+            <div class="card-3d-body">
+              <h3>Full Cut &amp; Hot Towel Shave</h3>
+              <p>Complete hair + beard architecture with eucalyptus steam wrap &amp; straight razor line-up.</p>
+            </div>
+          </article>
+          <article class="card-3d" data-tilt="14">
+            <div class="glare"></div>
+            <span class="card-3d-price">5 500 Ft</span>
+            <img src="assets/barber-chair-detail.webp" width="960" height="640" alt="Beard Sculpt &amp; Executive Chair" loading="lazy">
+            <div class="card-3d-body">
+              <h3>Executive Beard &amp; Balm</h3>
+              <p>Sharp jawline contouring, cold-stone soothing lotion &amp; organic argan beard oil.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="vip-pass" class="container">
+        <div class="pass-section">
+          <div>
+            <span class="eyebrow">READY FOR KIRÁLY UTCA / OKTOGON / BLAHA</span>
+            <h2 style="font-size:clamp(1.9rem,3.6vw,2.7rem);color:#fff;margin-bottom:.65rem;">Launch Your Studio Site in 48 Hours</h2>
+            <p style="color:var(--muted);margin:0 0 1.35rem;">
+              Connect directly to your existing Salonic / Fresha / Reservio calendar with zero monthly website hosting fees. Pick Plan 1 (€300), Plan 2 (€500 Maps Pro), or Plan 3 (€800 3D).
+            </p>
+            <a class="btn-primary" href="https://wa.me/36303879841?text=Hi%20Sanatbek%2C%20I%20want%20this%20Barbershop%20website%20for%20my%20shop!" target="_blank" rel="noopener">Order Barbershop Site →</a>
+          </div>
+          <div class="metallic-card-wrap">
+            <div class="metallic-card" data-tilt="20">
+              <div class="glare"></div>
+              <div class="chip"></div>
+              <div class="card-num">KRONOS · VIP MEMBER</div>
+              <div class="card-meta">
+                <span>BUDAPEST CLUB</span>
+                <span>UNLIMITED TRIM</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

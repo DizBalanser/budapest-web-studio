@@ -5,52 +5,23 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Budapest Web Studio · 3 Plans &amp; 4 Niche 3D Cinema Demos (€300–€800+)</title>
   <meta name="description" content="Custom high-converting websites for Budapest restaurants, Michelin dining, barbershops, Turkish grills and specialty cafés. Live demos from Plan 1 (€300) to Plan 3 Elite 3D WebGL Cinema.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="styles.css">
-  <style>
-    .niche-section { padding: 0 0 clamp(3rem, 6vw, 4.5rem); }
-    .niche-header { text-align: center; margin-bottom: 1.65rem; }
-    .niche-header h2 { font-size: clamp(1.9rem, 4vw, 2.9rem); color: #fff; margin-top: 0.35rem; }
-    .niche-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 1.1rem;
-    }
-    .niche-card {
-      display: flex;
-      flex-direction: column;
-      border-radius: var(--radius);
-      background: linear-gradient(165deg, var(--surface-2) 0%, var(--surface) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.09);
-      overflow: hidden;
-      transition: transform 0.2s, border-color 0.2s;
-    }
-    .niche-card:hover { transform: translateY(-4px); border-color: var(--gold); }
-    .niche-card img { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; display: block; }
-    .niche-body { padding: 1rem 1.05rem 1.15rem; display: flex; flex-direction: column; gap: 0.45rem; flex: 1; }
-    .niche-tag { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold-bright); }
-    .niche-body h3 { font-size: 1.38rem; color: #fff; line-height: 1.1; }
-    .niche-body p { margin: 0 0 0.7rem; font-size: 0.84rem; color: var(--muted); flex: 1; }
-    @media (max-width: 1024px) { .niche-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    @media (max-width: 600px) { .niche-grid { grid-template-columns: 1fr; } }
-  </style>
   <script defer src="app.js"></script>
 </head>
-<body>
+<body class="hub">
   <header class="pitch-bar">
     <div class="pitch-bar-inner">
       <a class="studio-brand" href="./">
         <span class="studio-dot" aria-hidden="true"></span>
-        <span>DIZBALANSER · WEB STUDIO BP</span>
+        <span>Budapest Web Studio</span>
       </a>
       <nav class="pitch-nav" aria-label="Showcases">
-        <a class="nav-pill is-active" href="./" data-i18n="navAll">3 Plans</a>
-        <a class="nav-pill" href="michelin-3d.html">Michelin 3D</a>
-        <a class="nav-pill" href="barber-3d.html">Barber 3D</a>
-        <a class="nav-pill" href="kebab-3d.html">Turkish Grill 3D</a>
-        <a class="nav-pill" href="tier-800.html">Coffee 3D</a>
+        <a class="nav-pill is-active" href="#plans" data-i18n="navAll">3 Plans</a>
+        <a class="nav-pill" href="michelin-3d.html"><span class="long">Michelin 3D</span><span class="short">Dining</span></a>
+        <a class="nav-pill" href="barber-3d.html"><span class="long">Barber 3D</span><span class="short">Barber</span></a>
+        <a class="nav-pill" href="kebab-3d.html"><span class="long">Turkish Grill 3D</span><span class="short">Grill</span></a>
+        <a class="nav-pill" href="tier-800.html"><span class="long">Coffee 3D</span><span class="short">Coffee</span></a>
         <a class="nav-pill" href="tier-500.html">Café Pro</a>
       </nav>
       <div class="lang-group" role="group" aria-label="Language">
@@ -61,20 +32,75 @@
   </header>
 
   <main>
-    <section class="hub-hero container">
-      <span class="eyebrow" data-i18n="eyebrow">BUDAPEST HOSPITALITY, BARBER &amp; FINE DINING STUDIO</span>
-      <h1><span data-i18n="heroA">Three Web Plans Built to</span> <em data-i18n="heroB">Fill Your Tables.</em></h1>
-      <p class="hub-lead" data-i18n="lead">
-        Zero monthly agency fees. Pick your exact growth level — from a 24h mobile menu landing page to Google Maps optimization &amp; custom Michelin-grade 3D WebGL scroll cinema tailored to your venue.
-      </p>
-      <div class="proof-strip">
-        <span data-i18n="proof1">⚡ Live Preview in 24h</span>
-        <span data-i18n="proof2">💳 0 Ft/Month Hosting</span>
-        <span data-i18n="proof3">📍 Budapest Local SEO + 3D</span>
+    <section class="feature">
+      <div class="feature-art" aria-hidden="true">
+        <img src="assets/michelin-duck.webp" alt="" class="current" fetchpriority="high">
+        <img src="assets/barber-interior.webp" alt="" fetchpriority="low">
+        <img src="assets/kebab-mangal.webp" alt="" fetchpriority="low">
+        <img src="assets/hero-latte-3d.webp" alt="" fetchpriority="low">
+      </div>
+      <div class="hub-hero container">
+        <span class="eyebrow" data-i18n="eyebrow">Budapest · Independent web studio</span>
+        <h1><span data-i18n="heroA">Websites that</span> <em data-i18n="heroB">bring guests in.</em></h1>
+        <p class="hub-lead" data-i18n="lead">Mobile menus and easy booking for Budapest restaurants, cafés and barbershops. From €300, with no monthly agency fees.</p>
+        <div class="feature-actions">
+          <a class="btn-primary" href="#niche-showcases" data-i18n="demos">Explore demos ↓</a>
+          <a class="btn-secondary" href="#plans" data-i18n="prices">Compare plans</a>
+        </div>
+        <div class="selector">
+          <button type="button" aria-label="Previous demo">←</button>
+          <a href="michelin-3d.html" aria-live="polite">01 / 04　 NOIR ↗</a>
+          <button type="button" aria-label="Next demo">→</button>
+        </div>
       </div>
     </section>
 
-    <section class="tiers-section container" aria-label="Three Website Plans">
+    <section id="niche-showcases" class="niche-section container">
+      <h2 class="section-title" data-i18n="work">Explore the 3D demos</h2>
+      <div class="niche-grid">
+        <article class="niche-card">
+          <img src="assets/michelin-duck.webp" width="960" height="640" alt="NOIR Michelin Fine Dining Budapest">
+          <div class="niche-body">
+            <span class="niche-tag" data-i18n="tag0">Fine dining</span>
+            <h3>NOIR Tasting Room</h3>
+            <p data-i18n="line0">Tasting menu and wine pairings</p>
+            <a class="btn-primary" href="michelin-3d.html" data-i18n="open0">Open demo ↗</a>
+          </div>
+        </article>
+
+        <article class="niche-card">
+          <img src="assets/barber-interior.webp" width="960" height="640" alt="KRONOS Gentleman's Barbershop Budapest">
+          <div class="niche-body">
+            <span class="niche-tag" data-i18n="tag1">Barbershop</span>
+            <h3>KRONOS Barbershop</h3>
+            <p data-i18n="line1">Cuts, prices and appointments</p>
+            <a class="btn-primary" href="barber-3d.html" data-i18n="open1">Open demo ↗</a>
+          </div>
+        </article>
+
+        <article class="niche-card">
+          <img src="assets/kebab-mangal.webp" width="960" height="640" alt="ANATOLIA Charcoal Mangal Grill Budapest">
+          <div class="niche-body">
+            <span class="niche-tag" data-i18n="tag2">Turkish grill</span>
+            <h3>ANATOLIA Mangal</h3>
+            <p data-i18n="line2">Charcoal grill and group dining</p>
+            <a class="btn-primary" href="kebab-3d.html" data-i18n="open2">Open demo ↗</a>
+          </div>
+        </article>
+
+        <article class="niche-card">
+          <img src="assets/hero-latte-3d.webp" width="960" height="640" alt="AURA Specialty Coffee Cinema Budapest">
+          <div class="niche-body">
+            <span class="niche-tag" data-i18n="tag3">Specialty café</span>
+            <h3>AURA Coffee Roasters</h3>
+            <p data-i18n="line3">Coffee, brunch and a VIP pass</p>
+            <a class="btn-primary" href="tier-800.html" data-i18n="open3">Open demo ↗</a>
+          </div>
+        </article>
+      </div>
+    </section>
+    <section class="tiers-section container" id="plans" aria-label="Three Website Plans">
+      <h2 class="section-title" data-i18n="plans">Compare plans</h2>
       <div class="tiers-grid">
         <!-- PLAN 1 -->
         <article class="tier-card">
@@ -139,74 +165,26 @@
             <span data-i18n="t3Huf">~320 000 Ft+</span>
           </div>
           <h2 class="tier-title" data-i18n="t3Title">Awwwards / Michelin 3D WebGL</h2>
-          <p class="tier-sub" data-i18n="t3Sub">Custom scroll-choreographed 3D sculpture &amp; architectural reveal engineered per industry below.</p>
+          <p class="tier-sub" data-i18n="t3Sub">A custom 3D experience built around your signature dish, drink or service.</p>
           <ul class="tier-list">
             <li data-i18n="t3F1">Everything in Plan 02 + bespoke Three.js 3D WebGL hero sculpture</li>
             <li data-i18n="t3F2">Apple-style 5-act scroll explode &amp; Play 14s Scroll Film mode</li>
             <li data-i18n="t3F3">Studio HDR lighting morph + 3D tilt dish/service cards</li>
-            <li data-i18n="t3F4">Zero heavy video lag — 60 FPS instant load on mobile 4G</li>
+            <li data-i18n="t3F4">Interactive 3D without a video download</li>
           </ul>
           <div class="tier-actions">
-            <a class="btn-primary" href="#niche-showcases" data-i18n="t3Cta">Pick Niche 3D Demo Below ↓</a>
+            <a class="btn-primary" href="#niche-showcases" data-i18n="t3Cta">Explore 3D demos ↑</a>
           </div>
         </article>
       </div>
     </section>
 
-    <!-- 4 NICHE 3D FLAGSHIP DEMOS -->
-    <section id="niche-showcases" class="niche-section container">
-      <div class="niche-header">
-        <span class="eyebrow">TAP CLIENT'S NICHE TO LAUNCH LIVE 3D SCROLL CINEMA</span>
-        <h2>Plan 03 · 4 Tailored Budapest Verticals</h2>
-      </div>
-      <div class="niche-grid">
-        <article class="niche-card">
-          <img src="assets/michelin-duck.webp" width="960" height="640" alt="NOIR Michelin Fine Dining Budapest">
-          <div class="niche-body">
-            <span class="niche-tag">FINE DINING · MICHELIN LEVEL</span>
-            <h3>NOIR Tasting Room</h3>
-            <p>Levitating gold cloche reveal, 5-act tasting menu, sommelier pairings &amp; table reservations.</p>
-            <a class="btn-primary" href="michelin-3d.html">Open Michelin 3D →</a>
-          </div>
-        </article>
-
-        <article class="niche-card">
-          <img src="assets/barber-interior.webp" width="960" height="640" alt="KRONOS Gentleman's Barbershop Budapest">
-          <div class="niche-body">
-            <span class="niche-tag">BARBERSHOP · GROOMING ATELIER</span>
-            <h3>KRONOS Barbershop</h3>
-            <p>Spinning 3D brass &amp; crystal barber helix explode, HUF cut pricing &amp; 1-tap Salonic booking.</p>
-            <a class="btn-primary" href="barber-3d.html">Open Barber 3D →</a>
-          </div>
-        </article>
-
-        <article class="niche-card">
-          <img src="assets/kebab-mangal.webp" width="960" height="640" alt="ANATOLIA Charcoal Mangal Grill Budapest">
-          <div class="niche-body">
-            <span class="niche-tag">TURKISH GRILL · OCAKBAŞI</span>
-            <h3>ANATOLIA Mangal</h3>
-            <p>Copper mangal hearth &amp; floating steel skewers explode + HU/EN/TR menus &amp; Halal booking.</p>
-            <a class="btn-primary" href="kebab-3d.html">Open Turkish Grill 3D →</a>
-          </div>
-        </article>
-
-        <article class="niche-card">
-          <img src="assets/hero-latte-3d.webp" width="960" height="640" alt="AURA Specialty Coffee Cinema Budapest">
-          <div class="niche-body">
-            <span class="niche-tag">SPECIALTY CAFÉ · BRUNCH</span>
-            <h3>AURA Coffee Roasters</h3>
-            <p>3D espresso cup + levitating rosetta crema + 26 roasted beans vortex &amp; VIP black card.</p>
-            <a class="btn-primary" href="tier-800.html">Open Coffee 3D →</a>
-          </div>
-        </article>
-      </div>
-    </section>
   </main>
 
   <footer class="hub-footer container">
     <div class="contact-box">
       <div>
-        <h2 data-i18n="ctaTitle">Ready in 48h — Zero Risk to Preview</h2>
+        <h2 data-i18n="ctaTitle">Get a live preview in 24 hours</h2>
         <p data-i18n="ctaSub">Sanatbek Zhamurzaev · CS @ ELTE Budapest · Direct Cash / Revolut · 50% upfront, 50% on launch.</p>
       </div>
       <div class="contact-ctas">

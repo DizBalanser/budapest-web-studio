@@ -1,0 +1,1108 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <title>Tram 4/6 Field CRM · Карта обхода заведений</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #111827;
+      --card: #1e293b;
+      --border: rgba(148, 163, 184, 0.22);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #f59e0b;
+      --blue: #38bdf8;
+      --red: #ef4444;
+      --violet: #a78bfa;
+      --green: #22c55e;
+      --sky: #0ea5e9;
+      --slate: #64748b;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      max-width: 100vw;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      font-size: 14px;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      width: 100%;
+      max-width: 100vw;
+      overflow: hidden;
+    }
+
+    /* TOP HUD */
+    .top-hud {
+      flex: 0 0 auto;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 10px 6px;
+      z-index: 500;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .hud-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      min-width: 0;
+    }
+    .here-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      flex: 1;
+      font-weight: 600;
+      font-size: 13px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .here-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--blue);
+      box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.25);
+      flex: 0 0 auto;
+    }
+    .here-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .stats-pill {
+      font-size: 11px;
+      font-weight: 600;
+      background: rgba(245, 158, 11, 0.14);
+      color: #fde68a;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 999px;
+      padding: 3px 8px;
+      white-space: nowrap;
+      flex: 0 0 auto;
+    }
+    .btn-sm {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex: 0 0 auto;
+      line-height: 1.1;
+    }
+    .btn-sm:active { transform: scale(0.97); }
+    .btn-sm.is-active {
+      background: var(--accent);
+      color: #0b0f19;
+      border-color: var(--accent);
+    }
+    .btn-gps {
+      background: rgba(56, 189, 248, 0.15);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #bae6fd;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 0;
+      background: #0b1220;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 13px;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--accent); }
+
+    .h-scroll {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 1px;
+    }
+    .h-scroll::-webkit-scrollbar { display: none; }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: #172133;
+      color: #cbd5e1;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      flex: 0 0 auto;
+    }
+    .chip.stop-chip.is-active {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: var(--blue);
+      color: #ffffff;
+    }
+    .chip.filter-chip.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #0f172a;
+    }
+
+    /* MAIN WORKSPACE */
+    .workspace {
+      flex: 1 1 auto;
+      min-height: 0;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+    #map {
+      flex: 1 1 auto;
+      width: 100%;
+      height: 100%;
+      min-height: 200px;
+      z-index: 1;
+      background: #e2e8f0;
+    }
+
+    /* BOTTOM LIST SHEET (MOBILE) / SIDEBAR (DESKTOP) */
+    .list-sheet {
+      flex: 0 0 auto;
+      background: var(--panel);
+      border-top: 1px solid var(--border);
+      z-index: 450;
+      display: flex;
+      flex-direction: column;
+      height: 36dvh;
+      min-height: 140px;
+      transition: height 0.22s ease;
+    }
+    .list-sheet.is-collapsed {
+      height: 44px;
+      min-height: 44px;
+    }
+    .list-sheet.is-expanded {
+      height: 68dvh;
+    }
+    .sheet-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      user-select: none;
+      gap: 8px;
+      flex: 0 0 auto;
+    }
+    .sheet-title {
+      font-weight: 700;
+      font-size: 13px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .sheet-sub {
+      color: var(--muted);
+      font-weight: 500;
+      font-size: 12px;
+      margin-left: 4px;
+    }
+    .sheet-controls {
+      display: flex;
+      gap: 6px;
+      flex: 0 0 auto;
+    }
+    .leads-list {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      padding: 6px 8px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .list-sheet.is-collapsed .leads-list { display: none; }
+
+    .lead-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      color: var(--text);
+    }
+    .lead-row:active { background: #263449; }
+    .lead-badge-ico {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      flex: 0 0 auto;
+      border: 2px solid rgba(255,255,255,0.2);
+    }
+    .lead-main {
+      flex: 1;
+      min-width: 0;
+    }
+    .lead-name {
+      font-weight: 700;
+      font-size: 14px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 2px;
+    }
+    .lead-meta {
+      font-size: 11.5px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .lead-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 3px;
+      flex: 0 0 auto;
+    }
+    .dist-tag {
+      font-size: 12px;
+      font-weight: 700;
+      color: #fde68a;
+    }
+    .status-mini {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(148, 163, 184, 0.16);
+      color: #e2e8f0;
+    }
+
+    /* LEAFLET CUSTOM MARKERS */
+    .pin-marker {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45);
+      color: #fff;
+      font-weight: 700;
+    }
+    .pin-stop {
+      background: #0f172a;
+      color: #fbbf24;
+      border: 2px solid #fbbf24;
+      border-radius: 8px;
+      padding: 2px 6px;
+      font-size: 10.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+      text-align: center;
+    }
+    .pin-stop.is-current {
+      background: #0284c7;
+      color: #ffffff;
+      border-color: #ffffff;
+    }
+    .pin-you {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #0284c7;
+      border: 3px solid #ffffff;
+      box-shadow: 0 0 0 6px rgba(2, 132, 199, 0.35);
+    }
+
+    /* ACTION MODAL / DRAWER */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      z-index: 900;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal-backdrop.is-open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 540px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      background: var(--panel);
+      border-top: 1px solid var(--border);
+      border-radius: 16px 16px 0 0;
+      padding: 14px 14px 20px;
+      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.55);
+    }
+    .modal-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .modal-head h2 {
+      margin: 0 0 4px;
+      font-size: 18px;
+      line-height: 1.25;
+    }
+    .close-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      width: 34px;
+      height: 34px;
+      font-size: 18px;
+      cursor: pointer;
+      flex: 0 0 auto;
+    }
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--card);
+      border: 1px solid var(--border);
+    }
+    .info-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 12px;
+    }
+    .info-box a { color: var(--blue); text-decoration: none; word-break: break-all; }
+
+    .action-links {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .action-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 13px;
+      text-decoration: none;
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+    .action-maps { background: #1e3a8a; color: #dbeafe; border-color: #3b82f6; }
+    .action-demo { background: #78350f; color: #fef3c7; border-color: #f59e0b; }
+
+    .section-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .status-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+    .status-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+    }
+    .status-btn.is-selected {
+      border-width: 2px;
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.14);
+    }
+
+    textarea, .text-field, select {
+      width: 100%;
+      background: #0b1220;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-family: inherit;
+      font-size: 13.5px;
+      outline: none;
+    }
+    textarea:focus, .text-field:focus, select:focus { border-color: var(--accent); }
+    .save-hint {
+      margin-top: 5px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .toast {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0284c7;
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 12.5px;
+      z-index: 1200;
+      display: none;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+    }
+    .toast.is-shown { display: block; }
+
+    /* DESKTOP SPLIT LAYOUT */
+    @media (min-width: 900px) {
+      .workspace { flex-direction: row; }
+      .list-sheet {
+        width: 390px;
+        height: 100% !important;
+        min-height: 0;
+        border-top: none;
+        border-left: 1px solid var(--border);
+      }
+      .list-sheet.is-collapsed .leads-list { display: flex; }
+      .sheet-controls { display: none; }
+      .modal-backdrop { align-items: center; }
+      .modal-card { border-radius: 16px; border: 1px solid var(--border); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="top-hud">
+      <div class="hud-row">
+        <div class="here-badge">
+          <span class="here-dot" aria-hidden="true"></span>
+          <span class="here-text" id="hereLabel">Я здесь: Király utca / Erzsébet krt.</span>
+        </div>
+        <span class="stats-pill" id="statsPill">Пройдено 0 · 🔥 0 · 💰 0</span>
+        <button type="button" class="btn-sm" id="addSpotBtn" title="Добавить новое место">+ Точка</button>
+        <button type="button" class="btn-sm" id="exportBtn" title="Скопировать отчёт">📋</button>
+      </div>
+
+      <div class="hud-row">
+        <input type="search" id="searchInput" class="search-input" placeholder="Поиск по названию или улице...">
+        <button type="button" class="btn-sm btn-gps" id="gpsBtn">📍 GPS</button>
+        <button type="button" class="btn-sm is-active" id="hotToggleBtn">🔥 Горячие</button>
+      </div>
+
+      <div class="h-scroll" id="stopsBar" aria-label="Остановки 4/6"></div>
+      <div class="h-scroll" id="filtersBar" aria-label="Фильтры"></div>
+    </header>
+
+    <main class="workspace">
+      <div id="map"></div>
+
+      <section class="list-sheet" id="listSheet" aria-label="Список мест рядом">
+        <div class="sheet-bar" id="sheetToggle">
+          <div class="sheet-title" id="listTitle">Рядом <span class="sheet-sub" id="listCount"></span></div>
+          <div class="sheet-controls">
+            <button type="button" class="btn-sm" id="collapseBtn">Карта</button>
+            <button type="button" class="btn-sm" id="expandBtn">Список</button>
+          </div>
+        </div>
+        <div class="leads-list" id="leadsList"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- LEAD ACTION MODAL -->
+  <div class="modal-backdrop" id="leadModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h2 id="mName">Название</h2>
+          <div id="mSub" style="font-size:12px;color:var(--muted);"></div>
+        </div>
+        <button type="button" class="close-btn" id="mClose" aria-label="Закрыть">×</button>
+      </div>
+
+      <div class="tag-row" id="mTags"></div>
+      <div class="info-box" id="mInfo"></div>
+
+      <div class="action-links">
+        <a class="action-btn action-maps" id="mMapsLink" href="#" target="_blank" rel="noopener">🧭 Маршрут</a>
+        <a class="action-btn action-demo" id="mDemoLink" href="tier-800.html" target="_blank" rel="noopener">🎬 Открыть Демо</a>
+      </div>
+
+      <div class="section-label">Статус визита</div>
+      <div class="status-grid" id="mStatusGrid"></div>
+
+      <div class="section-label">Комментарий (с кем говорил, что ответили)</div>
+      <textarea id="mNote" rows="3" placeholder="Например: Хозяин будет завтра в 15:00 / Попросил скинуть ссылку в WhatsApp..."></textarea>
+      <div class="save-hint" id="mSavedHint">Сохраняется автоматически на этом устройстве</div>
+    </div>
+  </div>
+
+  <!-- ADD CUSTOM SPOT MODAL -->
+  <div class="modal-backdrop" id="addModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h2>Добавить новое место</h2>
+          <div style="font-size:12px;color:var(--muted);">Поставится рядом с текущей точкой «Я здесь»</div>
+        </div>
+        <button type="button" class="close-btn" id="aClose" aria-label="Закрыть">×</button>
+      </div>
+      <form id="addForm" style="display:flex;flex-direction:column;gap:10px;">
+        <input type="text" id="aName" class="text-field" required placeholder="Название (например: Istanbul Grill)">
+        <select id="aNiche">
+          <option value="Turkish & Kebab">🥙 Kebab / Grill / Ресторан</option>
+          <option value="Cafe & Bakery">☕ Café / Bakery</option>
+          <option value="Barbershop">💈 Barbershop / Salon</option>
+        </select>
+        <input type="text" id="aAddr" class="text-field" placeholder="Улица / ориентир (необязательно)">
+        <textarea id="aNote" rows="2" placeholder="Первая заметка (необязательно)"></textarea>
+        <button type="submit" class="action-btn action-demo" style="border:none;cursor:pointer;">Сохранить точку и открыть</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Скопировано!</div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="tram46-data.js"></script>
+  <script>
+    (() => {
+      const STORAGE_KEY = "tram46_crm_v1";
+      const HOT_TIERS = new Set(["TIER_S_NO_SITE", "TIER_A_SOCIAL_ONLY", "TIER_B_BROKEN_SITE"]);
+
+      const STATUS_META = [
+        { key: "todo",       label: "⬜ Не был",          short: "Не был",   color: "#475569", bg: "rgba(148,163,184,0.16)" },
+        { key: "visited",    label: "🚶 Зашёл / Спросил", short: "Зашёл",    color: "#0284c7", bg: "rgba(14,165,233,0.22)" },
+        { key: "interested", label: "🔥 Интерес / Демо",  short: "Интерес",  color: "#ea580c", bg: "rgba(234,88,12,0.25)" },
+        { key: "followup",   label: "📞 Вернуться позже", short: "Вернуться",color: "#9333ea", bg: "rgba(147,51,234,0.25)" },
+        { key: "rejected",   label: "❌ Отказ / Мимо",    short: "Отказ",    color: "#334155", bg: "rgba(51,65,85,0.45)" },
+        { key: "won",        label: "💰 Сделка!",         short: "Сделка",   color: "#16a34a", bg: "rgba(22,163,74,0.28)" },
+      ];
+      const STATUS_MAP = Object.fromEntries(STATUS_META.map(s => [s.key, s]));
+
+      const TIER_INFO = {
+        TIER_S_NO_SITE:    { text: "🔥 НЕТ САЙТА",     color: "#ef4444" },
+        TIER_A_SOCIAL_ONLY:{ text: "📱 ТОЛЬКО СОЦСЕТИ", color: "#f59e0b" },
+        TIER_B_BROKEN_SITE:{ text: "⚠️ СЛОМАН/НЕ МОБ",  color: "#8b5cf6" },
+        TIER_C_HAS_SITE:   { text: "🌐 ЕСТЬ САЙТ",      color: "#64748b" },
+        CUSTOM:            { text: "⭐ СВОЯ ТОЧКА",     color: "#0ea5e9" },
+      };
+
+      const NICHE_EMOJI = {
+        "Cafe & Bakery": "☕",
+        "Turkish & Kebab": "🥙",
+        "Barbershop": "💈",
+      };
+
+      function loadState() {
+        const def = {
+          here: { type: "stop", stopId: "kiraly", lat: 47.5023, lon: 19.0672, label: "Király utca / Erzsébet krt." },
+          statuses: {},
+          notes: {},
+          updatedAt: {},
+          customLeads: [],
+        };
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return def;
+          const parsed = JSON.parse(raw);
+          return {
+            here: parsed.here && parsed.here.lat ? parsed.here : def.here,
+            statuses: parsed.statuses || {},
+            notes: parsed.notes || {},
+            updatedAt: parsed.updatedAt || {},
+            customLeads: Array.isArray(parsed.customLeads) ? parsed.customLeads : [],
+          };
+        } catch {
+          return def;
+        }
+      }
+
+      let state = loadState();
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+      }
+
+      let hotOnly = true;
+      let nicheFilter = "ALL";
+      let statusFilter = "ALL";
+      let searchQuery = "";
+      let activeLeadId = null;
+
+      function haversineM(lat1, lon1, lat2, lon2) {
+        const R = 6371000;
+        const toRad = d => d * Math.PI / 180;
+        const dLat = toRad(lat2 - lat1);
+        const dLon = toRad(lon2 - lon1);
+        const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+        return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+      }
+
+      function allLeads() {
+        return [...state.customLeads, ...(window.TRAM46_LEADS || [])];
+      }
+
+      function getStatus(id) {
+        return state.statuses[id] || "todo";
+      }
+
+      function getPinColor(lead) {
+        const st = getStatus(lead.id);
+        if (st !== "todo") return STATUS_MAP[st].color;
+        return (TIER_INFO[lead.tier] || TIER_INFO.TIER_C_HAS_SITE).color;
+      }
+
+      function getDemoUrl(lead) {
+        const name = (lead.name || "").toLowerCase();
+        if (name.includes("antalya")) return "https://dizbalanser.github.io/antalya-kebab-demo/";
+        if (name.includes("star kebab")) return "https://dizbalanser.github.io/star-kebab-demo/";
+        if (lead.niche === "Turkish & Kebab") return "kebab-3d.html";
+        if (lead.niche === "Barbershop") return "barber-3d.html";
+        return "tier-800.html";
+      }
+
+      // MAP INIT
+      const map = L.map("map", { zoomControl: false }).setView([state.here.lat, state.here.lon], 16);
+      L.control.zoom({ position: "topright" }).addTo(map);
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: "&copy; OpenStreetMap contributors",
+      }).addTo(map);
+
+      // Tram 4/6 route polyline + clickable stop markers
+      const stopCoords = (window.TRAM46_STOPS || []).map(s => [s.lat, s.lon]);
+      L.polyline(stopCoords, { color: "#f59e0b", weight: 4, opacity: 0.78 }).addTo(map);
+
+      const stopLayer = L.layerGroup().addTo(map);
+      const hereLayer = L.layerGroup().addTo(map);
+      const leadsLayer = L.layerGroup().addTo(map);
+
+      function renderStops() {
+        stopLayer.clearLayers();
+        const stopsBar = document.getElementById("stopsBar");
+        stopsBar.innerHTML = "";
+        (window.TRAM46_STOPS || []).forEach(stop => {
+          const isCur = state.here.type === "stop" && state.here.stopId === stop.id;
+          const chip = document.createElement("button");
+          chip.type = "button";
+          chip.className = "chip stop-chip" + (isCur ? " is-active" : "");
+          chip.textContent = stop.short;
+          chip.title = stop.name;
+          chip.onclick = () => selectStop(stop);
+          stopsBar.appendChild(chip);
+          if (isCur) {
+            requestAnimationFrame(() => chip.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" }));
+          }
+
+          const icon = L.divIcon({
+            className: "",
+            html: `<div class="pin-stop ${isCur ? "is-current" : ""}">4/6 ${stop.short}</div>`,
+            iconSize: [76, 22],
+            iconAnchor: [38, 30],
+          });
+          L.marker([stop.lat, stop.lon], { icon, zIndexOffset: isCur ? 600 : 200 })
+            .on("click", () => selectStop(stop))
+            .addTo(stopLayer);
+        });
+      }
+
+      function renderHere() {
+        hereLayer.clearLayers();
+        document.getElementById("hereLabel").textContent = "Я здесь: " + state.here.label;
+        L.circle([state.here.lat, state.here.lon], {
+          radius: 250, color: "#38bdf8", weight: 1.5, dashArray: "5 5", fillColor: "#38bdf8", fillOpacity: 0.06,
+        }).addTo(hereLayer);
+        L.circle([state.here.lat, state.here.lon], {
+          radius: 500, color: "#f59e0b", weight: 1, dashArray: "4 6", fillOpacity: 0,
+        }).addTo(hereLayer);
+
+        const youIcon = L.divIcon({
+          className: "",
+          html: `<div class="pin-you" title="Я здесь"></div>`,
+          iconSize: [18, 18],
+          iconAnchor: [9, 9],
+        });
+        L.marker([state.here.lat, state.here.lon], { icon: youIcon, zIndexOffset: 900 }).addTo(hereLayer);
+      }
+
+      function selectStop(stop) {
+        state.here = { type: "stop", stopId: stop.id, lat: stop.lat, lon: stop.lon, label: stop.name };
+        saveState();
+        map.setView([stop.lat, stop.lon], 16, { animate: true });
+        renderAll();
+        toast("Остановка: " + stop.name);
+      }
+
+      function renderFilters() {
+        const bar = document.getElementById("filtersBar");
+        bar.innerHTML = "";
+        const items = [
+          { group: "niche", val: "ALL", label: "Все ниши" },
+          { group: "niche", val: "Cafe & Bakery", label: "☕ Café" },
+          { group: "niche", val: "Turkish & Kebab", label: "🥙 Kebab" },
+          { group: "niche", val: "Barbershop", label: "💈 Barber" },
+          { group: "status", val: "ALL", label: "Все статусы" },
+          ...STATUS_META.map(s => ({ group: "status", val: s.key, label: s.label })),
+        ];
+        items.forEach(it => {
+          const active = (it.group === "niche" ? nicheFilter === it.val : statusFilter === it.val);
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "chip filter-chip" + (active ? " is-active" : "");
+          btn.textContent = it.label;
+          btn.onclick = () => {
+            if (it.group === "niche") nicheFilter = it.val;
+            else statusFilter = it.val;
+            renderAll();
+          };
+          bar.appendChild(btn);
+        });
+      }
+
+      function filteredSortedLeads() {
+        const q = searchQuery.trim().toLowerCase();
+        return allLeads()
+          .map(l => ({ ...l, liveDist: haversineM(state.here.lat, state.here.lon, l.lat, l.lon) }))
+          .filter(l => {
+            if (hotOnly && l.tier === "TIER_C_HAS_SITE" && getStatus(l.id) === "todo") return false;
+            if (nicheFilter !== "ALL" && l.niche !== nicheFilter) return false;
+            if (statusFilter !== "ALL" && getStatus(l.id) !== statusFilter) return false;
+            if (q && !(l.name + " " + l.address + " " + l.nearest_stop).toLowerCase().includes(q)) return false;
+            return true;
+          })
+          .sort((a, b) => a.liveDist - b.liveDist);
+      }
+
+      function renderStats() {
+        let visited = 0, interested = 0, won = 0;
+        Object.values(state.statuses).forEach(st => {
+          if (st && st !== "todo") visited++;
+          if (st === "interested" || st === "followup") interested++;
+          if (st === "won") won++;
+        });
+        document.getElementById("statsPill").textContent = `Пройдено ${visited} · 🔥 ${interested} · 💰 ${won}`;
+      }
+
+      function renderLeads() {
+        leadsLayer.clearLayers();
+        const listEl = document.getElementById("leadsList");
+        listEl.innerHTML = "";
+        const items = filteredSortedLeads();
+        const near500 = items.filter(x => x.liveDist <= 500).length;
+        document.getElementById("listTitle").innerHTML =
+          `Рядом <span class="sheet-sub">${near500} в 500м · всего ${items.length}</span>`;
+
+        items.forEach(lead => {
+          const st = getStatus(lead.id);
+          const stMeta = STATUS_MAP[st];
+          const color = getPinColor(lead);
+          const emoji = NICHE_EMOJI[lead.niche] || "📍";
+          const markerEmoji = st === "todo" ? emoji : stMeta.label.split(" ")[0];
+          const opacity = st === "rejected" ? 0.52 : 1;
+
+          const icon = L.divIcon({
+            className: "",
+            html: `<div class="pin-marker" style="background:${color};opacity:${opacity}">${markerEmoji}</div>`,
+            iconSize: [30, 30],
+            iconAnchor: [15, 15],
+          });
+          L.marker([lead.lat, lead.lon], { icon, zIndexOffset: st === "interested" || st === "won" ? 500 : 100 })
+            .on("click", () => openLead(lead.id))
+            .addTo(leadsLayer);
+
+          const walkMin = Math.max(1, Math.round(lead.liveDist / 75));
+          const row = document.createElement("button");
+          row.type = "button";
+          row.className = "lead-row";
+          row.style.opacity = st === "rejected" ? "0.6" : "1";
+          const notePreview = state.notes[lead.id] ? ` · 📝 ${state.notes[lead.id]}` : "";
+          const tierTxt = (TIER_INFO[lead.tier] || TIER_INFO.CUSTOM).text;
+          row.innerHTML = `
+            <div class="lead-badge-ico" style="background:${color}">${markerEmoji}</div>
+            <div class="lead-main">
+              <div class="lead-name">${escapeHtml(lead.name)}</div>
+              <div class="lead-meta">${tierTxt}${lead.address ? " · " + escapeHtml(lead.address) : ""}${escapeHtml(notePreview)}</div>
+            </div>
+            <div class="lead-right">
+              <span class="dist-tag">${lead.liveDist} м · ${walkMin}м</span>
+              <span class="status-mini" style="background:${stMeta.bg};color:#f8fafc">${stMeta.short}</span>
+            </div>
+          `;
+          row.onclick = () => {
+            map.setView([lead.lat, lead.lon], 17, { animate: true });
+            openLead(lead.id);
+          };
+          listEl.appendChild(row);
+        });
+      }
+
+      function escapeHtml(s) {
+        return String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+      }
+
+      function openLead(id) {
+        const lead = allLeads().find(l => l.id === id);
+        if (!lead) return;
+        activeLeadId = id;
+        const dist = haversineM(state.here.lat, state.here.lon, lead.lat, lead.lon);
+        const walkMin = Math.max(1, Math.round(dist / 75));
+        const tier = TIER_INFO[lead.tier] || TIER_INFO.CUSTOM;
+
+        document.getElementById("mName").textContent = lead.name;
+        document.getElementById("mSub").textContent = `${NICHE_EMOJI[lead.niche] || ""} ${lead.niche} · ${dist} м (~${walkMin} мин пешком от «${state.here.label}»)`;
+
+        document.getElementById("mTags").innerHTML = `
+          <span class="badge" style="border-color:${tier.color};color:#fff">${tier.text}</span>
+          <span class="badge">${escapeHtml(lead.verified_status || "Проверено")}</span>
+        `;
+
+        const infoParts = [];
+        infoParts.push(`<div>📍 <b>Адрес:</b> ${escapeHtml(lead.address || "По координатам у " + (lead.nearest_stop || state.here.label))}</div>`);
+        if (lead.phone) infoParts.push(`<div>📞 <b>Телефон:</b> <a href="tel:${escapeHtml(lead.phone)}">${escapeHtml(lead.phone)}</a></div>`);
+        if (lead.final_url && lead.final_url !== "NONE") {
+          infoParts.push(`<div>🔗 <b>Текущая ссылка:</b> <a href="${escapeHtml(lead.final_url)}" target="_blank" rel="noopener">${escapeHtml(lead.final_url)}</a></div>`);
+        } else {
+          infoParts.push(`<div>🚫 <b>Сайт:</b> отсутствует — чистый горячий лид</div>`);
+        }
+        document.getElementById("mInfo").innerHTML = infoParts.join("");
+
+        document.getElementById("mMapsLink").href = `https://www.google.com/maps/dir/?api=1&destination=${lead.lat},${lead.lon}&travelmode=walking`;
+        document.getElementById("mDemoLink").href = getDemoUrl(lead);
+
+        renderStatusButtons();
+        const noteEl = document.getElementById("mNote");
+        noteEl.value = state.notes[id] || "";
+        updateSavedHint(id);
+        document.getElementById("leadModal").classList.add("is-open");
+      }
+
+      function renderStatusButtons() {
+        const grid = document.getElementById("mStatusGrid");
+        grid.innerHTML = "";
+        const cur = getStatus(activeLeadId);
+        STATUS_META.forEach(s => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "status-btn" + (cur === s.key ? " is-selected" : "");
+          btn.style.background = cur === s.key ? s.bg : "var(--card)";
+          btn.style.borderColor = cur === s.key ? s.color : "var(--border)";
+          btn.textContent = s.label;
+          btn.onclick = () => {
+            if (s.key === "todo") delete state.statuses[activeLeadId];
+            else state.statuses[activeLeadId] = s.key;
+            state.updatedAt[activeLeadId] = new Date().toLocaleString("ru-RU");
+            saveState();
+            renderStatusButtons();
+            updateSavedHint(activeLeadId);
+            renderStats();
+            renderLeads();
+            toast("Статус: " + s.short);
+          };
+          grid.appendChild(btn);
+        });
+      }
+
+      function updateSavedHint(id) {
+        const ts = state.updatedAt[id];
+        document.getElementById("mSavedHint").textContent = ts
+          ? `Сохранено (${ts}) в память браузера`
+          : "Сохраняется автоматически на этом устройстве";
+      }
+
+      document.getElementById("mNote").addEventListener("input", e => {
+        if (!activeLeadId) return;
+        const val = e.target.value;
+        if (val.trim()) state.notes[activeLeadId] = val;
+        else delete state.notes[activeLeadId];
+        state.updatedAt[activeLeadId] = new Date().toLocaleString("ru-RU");
+        saveState();
+        updateSavedHint(activeLeadId);
+        renderLeads();
+      });
+
+      document.getElementById("mClose").onclick = () => document.getElementById("leadModal").classList.remove("is-open");
+      document.getElementById("leadModal").addEventListener("click", e => {
+        if (e.target.id === "leadModal") e.target.classList.remove("is-open");
+      });
+
+      // Sheet toggle controls
+      const sheet = document.getElementById("listSheet");
+      document.getElementById("collapseBtn").onclick = e => {
+        e.stopPropagation();
+        sheet.classList.remove("is-expanded");
+        sheet.classList.add("is-collapsed");
+        setTimeout(() => map.invalidateSize(), 240);
+      };
+      document.getElementById("expandBtn").onclick = e => {
+        e.stopPropagation();
+        sheet.classList.remove("is-collapsed");
+        sheet.classList.toggle("is-expanded");
+        setTimeout(() => map.invalidateSize(), 240);
+      };
+      document.getElementById("sheetToggle").onclick = () => {
+        if (window.innerWidth >= 900) return;
+        if (sheet.classList.contains("is-collapsed")) sheet.classList.remove("is-collapsed");
+        else sheet.classList.toggle("is-expanded");
+        setTimeout(() => map.invalidateSize(), 240);
+      };
+
+      // Search & Hot Toggle
+      document.getElementById("searchInput").addEventListener("input", e => {
+        searchQuery = e.target.value;
+        renderLeads();
+      });
+      const hotBtn = document.getElementById("hotToggleBtn");
+      hotBtn.onclick = () => {
+        hotOnly = !hotOnly;
+        hotBtn.classList.toggle("is-active", hotOnly);
+        hotBtn.textContent = hotOnly ? "🔥 Горячие" : "Все (178)";
+        renderLeads();
+      };
+
+      // GPS button
+      document.getElementById("gpsBtn").onclick = () => {
+        if (!navigator.geolocation) return toast("GPS не поддерживается");
+        toast("Определяю GPS...");
+        navigator.geolocation.getCurrentPosition(pos => {
+          const { latitude, longitude } = pos.coords;
+          state.here = { type: "gps", stopId: "", lat: latitude, lon: longitude, label: `GPS (${latitude.toFixed(4)}, ${longitude.toFixed(4)})` };
+          saveState();
+          map.setView([latitude, longitude], 17, { animate: true });
+          renderAll();
+          toast("Точка обновлена по GPS!");
+        }, () => toast("Нет доступа к GPS"), { enableHighAccuracy: true, timeout: 8000 });
+      };
+
+      // Add Custom Spot Modal
+      const addModal = document.getElementById("addModal");
+      document.getElementById("addSpotBtn").onclick = () => addModal.classList.add("is-open");
+      document.getElementById("aClose").onclick = () => addModal.classList.remove("is-open");
+      addModal.addEventListener("click", e => { if (e.target.id === "addModal") addModal.classList.remove("is-open"); });
+      document.getElementById("addForm").onsubmit = e => {
+        e.preventDefault();
+        const name = document.getElementById("aName").value.trim();
+        if (!name) return;
+        const c = map.getCenter();
+        const id = "custom_" + Date.now();
+        const spot = {
+          id,
+          name,
+          niche: document.getElementById("aNiche").value,
+          tier: "CUSTOM",
+          nearest_stop: state.here.label,
+          dist_m: 0,
+          address: document.getElementById("aAddr").value.trim(),
+          phone: "",
+          final_url: "NONE",
+          verified_status: "Добавлено с улицы",
+          lat: Number(c.lat.toFixed(6)),
+          lon: Number(c.lng.toFixed(6)),
+        };
+        state.customLeads.unshift(spot);
+        state.statuses[id] = "visited";
+        const note = document.getElementById("aNote").value.trim();
+        if (note) state.notes[id] = note;
+        state.updatedAt[id] = new Date().toLocaleString("ru-RU");
+        saveState();
+        document.getElementById("addForm").reset();
+        addModal.classList.remove("is-open");
+        renderAll();
+        openLead(id);
+      };
+
+      // Export summary
+      document.getElementById("exportBtn").onclick = async () => {
+        const touched = allLeads().filter(l => getStatus(l.id) !== "todo" || (state.notes[l.id] || "").trim());
+        if (!touched.length) return toast("Пока нет отмеченных мест");
+        const lines = [`Отчёт обхода 4/6 (${new Date().toLocaleString("ru-RU")}):`, ""];
+        touched.forEach(l => {
+          const st = STATUS_MAP[getStatus(l.id)].label;
+          const note = state.notes[l.id] ? ` | 📝 ${state.notes[l.id]}` : "";
+          lines.push(`• ${l.name} (${l.nearest_stop}) — ${st}${note}`);
+        });
+        const report = lines.join("\n");
+        try {
+          await navigator.clipboard.writeText(report);
+          toast(`Скопировано (${touched.length} мест)`);
+        } catch {
+          prompt("Скопируй отчёт вручную:", report);
+        }
+      };
+
+      function toast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("is-shown");
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => el.classList.remove("is-shown"), 2100);
+      }
+
+      function renderAll() {
+        renderStops();
+        renderHere();
+        renderFilters();
+        renderStats();
+        renderLeads();
+      }
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

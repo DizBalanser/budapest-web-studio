@@ -424,25 +424,37 @@
 
     .action-links {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
       margin-bottom: 12px;
     }
     .action-btn {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      padding: 10px;
+      gap: 5px;
+      padding: 10px 6px;
       border-radius: 10px;
       font-weight: 700;
-      font-size: 13px;
+      font-size: 12.5px;
       text-decoration: none;
       text-align: center;
       border: 1px solid var(--border);
     }
+    .action-gmaps { background: #14532d; color: #dcfce7; border-color: #22c55e; }
     .action-maps { background: #1e3a8a; color: #dbeafe; border-color: #3b82f6; }
     .action-demo { background: #78350f; color: #fef3c7; border-color: #f59e0b; }
+    .row-gmaps-link {
+      font-size: 11px;
+      font-weight: 700;
+      color: #86efac;
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(34, 197, 94, 0.38);
+      border-radius: 6px;
+      padding: 2px 6px;
+      text-decoration: none;
+      white-space: nowrap;
+    }
 
     .section-label {
       font-size: 11.5px;
@@ -542,7 +554,7 @@
       <div class="hud-row">
         <input type="search" id="searchInput" class="search-input" placeholder="Поиск по названию или улице...">
         <button type="button" class="btn-sm btn-gps" id="gpsBtn">📍 GPS</button>
-        <button type="button" class="btn-sm is-active" id="hotToggleBtn">🔥 Горячие</button>
+        <button type="button" class="btn-sm is-active" id="hotToggleBtn">🚫 Без сайта (106)</button>
       </div>
 
       <div class="h-scroll" id="stopsBar" aria-label="Остановки 4/6"></div>
@@ -580,8 +592,9 @@
       <div class="info-box" id="mInfo"></div>
 
       <div class="action-links">
-        <a class="action-btn action-maps" id="mMapsLink" href="#" target="_blank" rel="noopener">🧭 Маршрут</a>
-        <a class="action-btn action-demo" id="mDemoLink" href="tier-800.html" target="_blank" rel="noopener">🎬 Открыть Демо</a>
+        <a class="action-btn action-gmaps" id="mPlaceLink" href="#" target="_blank" rel="noopener">📍 Google Maps</a>
+        <a class="action-btn action-maps" id="mMapsLink" href="#" target="_blank" rel="noopener">🧭 Пешком</a>
+        <a class="action-btn action-demo" id="mDemoLink" href="tier-800.html" target="_blank" rel="noopener">🎬 Демо</a>
       </div>
 
       <div class="section-label">Статус визита</div>
@@ -679,7 +692,8 @@
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
       }
 
-      let hotOnly = true;
+      const NO_SITE_TIERS = new Set(["TIER_S_NO_SITE", "TIER_A_SOCIAL_ONLY", "CUSTOM"]);
+      let tierMode = "no_site"; // "no_site" (106) | "zero_only" (76) | "all" (178)
       let nicheFilter = "ALL";
       let statusFilter = "ALL";
       let searchQuery = "";
@@ -706,6 +720,11 @@
         const st = getStatus(lead.id);
         if (st !== "todo") return STATUS_MAP[st].color;
         return (TIER_INFO[lead.tier] || TIER_INFO.TIER_C_HAS_SITE).color;
+      }
+
+      function getPlaceMapsUrl(lead) {
+        const q = `${lead.name}${lead.address ? " " + lead.address : ""} Budapest`;
+        return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
       }
 
       function getDemoUrl(lead) {
@@ -820,9 +839,13 @@
         return allLeads()
           .map(l => ({ ...l, liveDist: haversineM(state.here.lat, state.here.lon, l.lat, l.lon) }))
           .filter(l => {
-            if (hotOnly && l.tier === "TIER_C_HAS_SITE" && getStatus(l.id) === "todo") return false;
+            const st = getStatus(l.id);
+            if (st === "todo") {
+              if (tierMode === "no_site" && !NO_SITE_TIERS.has(l.tier)) return false;
+              if (tierMode === "zero_only" && l.tier !== "TIER_S_NO_SITE" && l.tier !== "CUSTOM") return false;
+            }
             if (nicheFilter !== "ALL" && l.niche !== nicheFilter) return false;
-            if (statusFilter !== "ALL" && getStatus(l.id) !== statusFilter) return false;
+            if (statusFilter !== "ALL" && st !== statusFilter) return false;
             if (q && !(l.name + " " + l.address + " " + l.nearest_stop).toLowerCase().includes(q)) return false;
             return true;
           })
@@ -867,8 +890,9 @@
             .addTo(leadsLayer);
 
           const walkMin = Math.max(1, Math.round(lead.liveDist / 75));
-          const row = document.createElement("button");
-          row.type = "button";
+          const row = document.createElement("div");
+          row.setAttribute("role", "button");
+          row.setAttribute("tabindex", "0");
           row.className = "lead-row";
           row.style.opacity = st === "rejected" ? "0.6" : "1";
           const notePreview = state.notes[lead.id] ? ` · 📝 ${state.notes[lead.id]}` : "";
@@ -881,12 +905,19 @@
             </div>
             <div class="lead-right">
               <span class="dist-tag">${lead.liveDist} м · ${walkMin}м</span>
-              <span class="status-mini" style="background:${stMeta.bg};color:#f8fafc">${stMeta.short}</span>
+              <div style="display:flex;align-items:center;gap:4px;">
+                <a class="row-gmaps-link" href="${escapeHtml(getPlaceMapsUrl(lead))}" target="_blank" rel="noopener">📍 Maps</a>
+                <span class="status-mini" style="background:${stMeta.bg};color:#f8fafc">${stMeta.short}</span>
+              </div>
             </div>
           `;
+          row.querySelector(".row-gmaps-link").addEventListener("click", e => e.stopPropagation());
           row.onclick = () => {
             map.setView([lead.lat, lead.lon], 17, { animate: true });
             openLead(lead.id);
+          };
+          row.onkeydown = e => {
+            if (e.key === "Enter" || e.key === " ") { e.preventDefault(); row.click(); }
           };
           listEl.appendChild(row);
         });
@@ -922,6 +953,7 @@
         }
         document.getElementById("mInfo").innerHTML = infoParts.join("");
 
+        document.getElementById("mPlaceLink").href = getPlaceMapsUrl(lead);
         document.getElementById("mMapsLink").href = `https://www.google.com/maps/dir/?api=1&destination=${lead.lat},${lead.lon}&travelmode=walking`;
         document.getElementById("mDemoLink").href = getDemoUrl(lead);
 
@@ -1007,11 +1039,16 @@
         searchQuery = e.target.value;
         renderLeads();
       });
+      const TIER_BUTTON_LABELS = {
+        no_site: "🚫 Без сайта (106)",
+        zero_only: "🔥 Строго 0 (76)",
+        all: "Все (178)",
+      };
       const hotBtn = document.getElementById("hotToggleBtn");
       hotBtn.onclick = () => {
-        hotOnly = !hotOnly;
-        hotBtn.classList.toggle("is-active", hotOnly);
-        hotBtn.textContent = hotOnly ? "🔥 Горячие" : "Все (178)";
+        tierMode = tierMode === "no_site" ? "zero_only" : tierMode === "zero_only" ? "all" : "no_site";
+        hotBtn.classList.toggle("is-active", tierMode !== "all");
+        hotBtn.textContent = TIER_BUTTON_LABELS[tierMode];
         renderLeads();
       };
 

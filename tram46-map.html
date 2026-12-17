@@ -847,8 +847,8 @@
       }
 
       function getPlaceMapsUrl(lead) {
-        const q = `${lead.name}${lead.address ? " " + lead.address : ""} Budapest`;
-        return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
+        const queryName = (lead.g_name || lead.name || "").trim();
+        return `https://www.google.com/maps/search/${encodeURIComponent(queryName)}/@${lead.lat},${lead.lon},19z`;
       }
 
       function getDemoUrl(lead) {
@@ -1107,7 +1107,8 @@
         const tier = TIER_INFO[lead.tier] || TIER_INFO.CUSTOM;
 
         document.getElementById("mName").textContent = lead.name;
-        document.getElementById("mSub").textContent = `${NICHE_EMOJI[lead.niche] || ""} ${lead.niche} · ${dist} м (~${walkMin} мин пешком от «${state.here.label}»)`;
+        const gAlias = lead.g_name && lead.g_name !== lead.name ? ` · Google: ${lead.g_name}` : "";
+        document.getElementById("mSub").textContent = `${NICHE_EMOJI[lead.niche] || ""} ${lead.niche}${gAlias} · ${dist} м (~${walkMin} мин пешком)`;
 
         const openInfo = evaluateOpenNow(lead);
         document.getElementById("mTags").innerHTML = `

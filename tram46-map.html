@@ -565,6 +565,7 @@
         </div>
         <span class="stats-pill" id="statsPill">Пройдено 0 · 🔥 0 · 💰 0</span>
         <button type="button" class="btn-sm" id="addSpotBtn" title="Добавить новое место">+ Точка</button>
+        <button type="button" class="btn-sm" id="syncBtn" title="Статус облачного синка">☁️</button>
         <button type="button" class="btn-sm" id="exportBtn" title="Скопировать отчёт">📋</button>
       </div>
 
@@ -655,6 +656,7 @@
   <script>
     (() => {
       const STORAGE_KEY = "tram46_crm_v1";
+      const SYNC_CFG_KEY = "tram46_crm_sync_cfg_v1";
       const HOT_TIERS = new Set(["TIER_S_NO_SITE", "TIER_A_SOCIAL_ONLY", "TIER_B_BROKEN_SITE"]);
 
       const STATUS_META = [
@@ -688,17 +690,26 @@
           statuses: {},
           notes: {},
           updatedAt: {},
+          updatedMs: {},
           customLeads: [],
         };
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (!raw) return def;
           const parsed = JSON.parse(raw);
+          const statuses = parsed.statuses || {};
+          const notes = parsed.notes || {};
+          const updatedMs = parsed.updatedMs || {};
+          const now = Date.now();
+          for (const id of new Set([...Object.keys(statuses), ...Object.keys(notes)])) {
+            if (!updatedMs[id]) updatedMs[id] = now;
+          }
           return {
             here: parsed.here && parsed.here.lat ? parsed.here : def.here,
-            statuses: parsed.statuses || {},
-            notes: parsed.notes || {},
+            statuses,
+            notes,
             updatedAt: parsed.updatedAt || {},
+            updatedMs,
             customLeads: Array.isArray(parsed.customLeads) ? parsed.customLeads : [],
           };
         } catch {
@@ -707,8 +718,100 @@
       }
 
       let state = loadState();
-      function saveState() {
+      function initSyncConfig() {
+        try {
+          const hash = window.location.hash ? window.location.hash.replace(/^#/, "") : "";
+          if (hash) {
+            const p = new URLSearchParams(hash);
+            const url = (p.get("sync") || "").trim();
+            const key = (p.get("key") || "").trim();
+            if (/^https:\/\/[a-z0-9.-]+/i.test(url) && key.length >= 16) {
+              const cfg = { url: url.replace(/\/+$/, ""), key };
+              localStorage.setItem(SYNC_CFG_KEY, JSON.stringify(cfg));
+              history.replaceState(null, "", window.location.pathname + window.location.search);
+              return cfg;
+            }
+          }
+          const saved = localStorage.getItem(SYNC_CFG_KEY);
+          return saved ? JSON.parse(saved) : null;
+        } catch {
+          return null;
+        }
+      }
+
+      let syncCfg = initSyncConfig();
+      let syncTimer = null;
+      let syncInFlight = false;
+
+      function setSyncPill(mode, msg) {
+        const btn = document.getElementById("syncBtn");
+        if (!btn) return;
+        btn.classList.remove("is-open-active", "is-active");
+        if (mode === "ok") { btn.classList.add("is-open-active"); btn.textContent = "☁️✓"; }
+        else if (mode === "busy") { btn.classList.add("is-active"); btn.textContent = "☁️…"; }
+        else if (mode === "err") { btn.textContent = "☁️!"; }
+        else { btn.textContent = "☁️"; }
+        if (msg) btn.title = msg;
+      }
+
+      async function pushMergeSync(showToast = false) {
+        if (!syncCfg || !syncCfg.url || !syncCfg.key) {
+          setSyncPill("off", "Локальный режим (открой ссылку из Telegram для облачного синка)");
+          return;
+        }
+        if (syncInFlight) return;
+        syncInFlight = true;
+        setSyncPill("busy", "Синхронизация...");
+        try {
+          const resp = await fetch(`${syncCfg.url}/state`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": `Bearer ${syncCfg.key}`,
+            },
+            body: JSON.stringify({
+              statuses: state.statuses,
+              notes: state.notes,
+              updatedAt: state.updatedAt,
+              updatedMs: state.updatedMs,
+              customLeads: state.customLeads,
+              here: state.here,
+            }),
+          });
+          if (!resp.ok) throw new Error("HTTP " + resp.status);
+          const data = await resp.json();
+          if (data && data.ok && data.state) {
+            state.statuses = data.state.statuses || {};
+            state.notes = data.state.notes || {};
+            state.updatedAt = data.state.updatedAt || {};
+            state.updatedMs = data.state.updatedMs || {};
+            state.customLeads = Array.isArray(data.state.customLeads) ? data.state.customLeads : state.customLeads;
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+            renderAll();
+            if (activeLeadId && document.getElementById("leadModal").classList.contains("is-open")) {
+              renderStatusButtons();
+              updateSavedHint(activeLeadId);
+            }
+          }
+          setSyncPill("ok", "Синхронизировано с облаком (" + new Date().toLocaleTimeString("ru-RU") + ")");
+          if (showToast) toast("Синхронизировано с облаком ✓");
+        } catch (e) {
+          setSyncPill("err", "Ошибка синка (сохранено локально): " + e.message);
+          if (showToast) toast("Синк недоступен — сохранено локально");
+        } finally {
+          syncInFlight = false;
+        }
+      }
+
+      function scheduleSync(delayMs = 200) {
+        if (!syncCfg) return;
+        clearTimeout(syncTimer);
+        syncTimer = setTimeout(() => pushMergeSync(false), delayMs);
+      }
+
+      function saveState(syncDelayMs = 200) {
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+        if (syncDelayMs >= 0) scheduleSync(syncDelayMs);
       }
 
       const NO_SITE_TIERS = new Set(["TIER_S_NO_SITE", "TIER_A_SOCIAL_ONLY", "CUSTOM"]);
@@ -1155,7 +1258,8 @@
             if (s.key === "todo") delete state.statuses[activeLeadId];
             else state.statuses[activeLeadId] = s.key;
             state.updatedAt[activeLeadId] = new Date().toLocaleString("ru-RU");
-            saveState();
+            state.updatedMs[activeLeadId] = Date.now();
+            saveState(120);
             renderStatusButtons();
             updateSavedHint(activeLeadId);
             renderStats();
@@ -1179,7 +1283,8 @@
         if (val.trim()) state.notes[activeLeadId] = val;
         else delete state.notes[activeLeadId];
         state.updatedAt[activeLeadId] = new Date().toLocaleString("ru-RU");
-        saveState();
+        state.updatedMs[activeLeadId] = Date.now();
+        saveState(650);
         updateSavedHint(activeLeadId);
         renderLeads();
       });
@@ -1270,7 +1375,8 @@
         const note = document.getElementById("aNote").value.trim();
         if (note) state.notes[id] = note;
         state.updatedAt[id] = new Date().toLocaleString("ru-RU");
-        saveState();
+        state.updatedMs[id] = Date.now();
+        saveState(120);
         document.getElementById("addForm").reset();
         addModal.classList.remove("is-open");
         renderAll();
@@ -1312,7 +1418,14 @@
         renderLeads();
       }
 
+      document.getElementById("syncBtn").onclick = () => {
+        if (!syncCfg) return toast("Открой персональную ссылку из Telegram для облачного синка");
+        pushMergeSync(true);
+      };
+
       renderAll();
+      if (syncCfg) pushMergeSync(false);
+      else setSyncPill("off", "Локальный режим (открой ссылку из Telegram)");
     })();
   </script>
 </body>

@@ -110,12 +110,12 @@ function renderCards() {
 
 const cDate = document.getElementById("cDate");
 if (cDate) {
-  cDate.value = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+  cDate.min = cDate.value = new Intl.DateTimeFormat("sv-SE", {timeZone:"Europe/Budapest"}).format(new Date(Date.now() + 86400000));
 }
 document.getElementById("cafeForm")?.addEventListener("submit", (e) => {
   e.preventDefault();
   const res = document.getElementById("cResult");
-  res.textContent = `✓ Reserved ${document.getElementById("cGuests").value} seats for ${cDate.value} at ${document.getElementById("cTime").value} (Demo confirmed!)`;
+  res.textContent = `Demo only · ${document.getElementById("cGuests").value} seats for ${cDate.value} at ${document.getElementById("cTime").value} · No reservation sent.`;
   res.hidden = false;
 });
 

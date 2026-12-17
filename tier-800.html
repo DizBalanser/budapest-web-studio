@@ -3,221 +3,52 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AURA · 3D WebGL Scroll Cinema</title>
-  <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="cinema.css">
-  <style>
-    :root {
-      --aura-accent: #e8b85a;
-      --aura-glow: rgba(232, 184, 90, 0.28);
-      --aura-bg-tint: rgba(18, 14, 11, 0.78);
-      --poster: url("assets/hero-latte-3d.webp");
-    }
-  </style>
-  <script type="importmap">
-    { "imports": { "three": "./vendor/three.module.min.js" } }
-  </script>
-  <link rel="modulepreload" href="vendor/three.module.min.js">
-  <script type="module" src="4d.js"></script>
+  <title>Aura · Coffee & brunch · Budapest demo</title>
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="shop.css">
+  <script defer src="shop.js"></script>
 </head>
-<body class="aura-4d">
-  <div class="cinema-progress-track" aria-hidden="true">
-    <div class="cinema-progress-fill" id="scrollProgressBar"></div>
-  </div>
-
-  <div class="stage">
-    <canvas id="webgl3d" aria-hidden="true"></canvas>
-    <div id="webglFallback" class="webgl-fallback" aria-hidden="true"></div>
-  </div>
-
-  <header class="pitch-bar">
-    <div class="pitch-bar-inner">
-      <a class="studio-brand" href="./">
-        <span class="studio-dot" aria-hidden="true"></span>
-        <span>AURA · COFFEE 3D CINEMA</span>
-      </a>
-      <nav class="pitch-nav" aria-label="Demos">
-        <a class="nav-pill" href="./">← All Demos</a>
-        <a class="nav-pill" href="tier-500.html">Demo</a>
-        <a class="nav-pill is-active" href="tier-800.html">3D Film</a>
-      </nav>
+<body class="coffee">
+<header><a class="logo" href="#top">Aura</a><a href="./">← Studio demos</a></header>
+<main id="top">
+  <section class="hero">
+    <div><span class="kicker">Coffee & brunch · Budapest</span>
+      <h1>Slow coffee.<em>Easy mornings.</em></h1>
+      <p>A flat white from 1 690 Ft, buttery croissants and a little time to yourself. Order ahead for pickup.</p>
+      <div class="actions"><a class="cta" href="#menu">See the menu ↓</a><a href="coffee-film.html">▷ 3D film · 14s</a></div>
     </div>
-  </header>
+    <img src="assets/croissant-espresso.webp" alt="Croissant & cortado" fetchpriority="high">
+  </section>
+  <section id="menu">
+    <span class="kicker">Demo · No live orders</span>
+    <h2>Coffee & brunch</h2>
+    <article class="product" data-price="1690">
+      <img src="assets/hero-latte-3d.webp" alt="" loading="lazy">
+      <div><h3>Tulip flat white</h3><small>Double espresso · Steamed milk</small><b>1 690 Ft</b></div>
+      <div class="step"><button class="minus" aria-label="Remove Tulip flat white">−</button><output>0</output><button class="plus" aria-label="Add Tulip flat white">+</button></div>
+    </article>
+    <article class="product" data-price="2290">
+      <img src="assets/croissant-espresso.webp" alt="" loading="lazy">
+      <div><h3>Croissant & cortado</h3><small>Butter croissant · Short coffee</small><b>2 290 Ft</b></div>
+      <div class="step"><button class="minus" aria-label="Remove Croissant & cortado">−</button><output>0</output><button class="plus" aria-label="Add Croissant & cortado">+</button></div>
+    </article>
+    <article class="product" data-price="3690">
+      <img src="assets/brunch-plate.webp" alt="" loading="lazy">
+      <div><h3>Sourdough brunch</h3><small>Our breakfast plate on toasted sourdough</small><b>3 690 Ft</b></div>
+      <div class="step"><button class="minus" aria-label="Remove Sourdough brunch">−</button><output>0</output><button class="plus" aria-label="Add Sourdough brunch">+</button></div>
+    </article>
+  </section>
+  <button id="basket" hidden>Review order</button>
+</main>
+<footer><span>Budapest Web Studio · Concept</span><a href="./#plans">Website plans ↗</a></footer>
+<dialog id="checkout" aria-labelledby="title">
+  <div class="row"><span class="kicker">Demo · No real order</span><button id="close" aria-label="Close">×</button></div>
+  <h2 id="title">Review</h2><p id="items"></p><strong id="total"></strong>
+  <form id="selection">
 
-  <div class="cinema-hud-bottom">
-    <div class="hud-pill" id="hudChapter">
-      <span class="hud-pill-dot" aria-hidden="true"></span>
-      <span id="hudChapterText">01 / 05 · REAL-TIME 3D ORIGIN</span>
-    </div>
-    <button type="button" class="play-film-btn" id="playFilmBtn" aria-pressed="false">
-      ▶ Play film · 14s
-    </button>
-  </div>
-
-  <main class="aura-content">
-    <div class="cinema-story" id="cinemaStory">
-      <!-- CHAPTER 1: ORIGIN -->
-      <section class="chapter-scene container" id="ch-1">
-        <div class="glass-panel">
-          <span class="eyebrow">AURA · 3D WEBGL COFFEE SIGNATURE · BUDAPEST</span>
-          <h1 class="hero-4d-title">Coffee in <em id="moodWord">3D Cinema.</em></h1>
-          <p class="hub-lead" style="margin:0 0 1.15rem;text-align:left;" id="moodDesc">Follow the pour from dark porcelain to the last leaf of the milk rosetta.</p>
-
-          <div class="mood-bar" role="group" aria-label="3D Studio Lighting">
-            <button type="button" class="mood-btn" data-mood="amber" aria-pressed="true">Amber</button>
-            <button type="button" class="mood-btn" data-mood="matcha" aria-pressed="false">Kyoto</button>
-            <button type="button" class="mood-btn" data-mood="velvet" aria-pressed="false">Velvet</button>
-          </div>
-
-          <div class="contact-ctas">
-            <a class="btn-primary" href="#ch-2">Begin 3D Flythrough ↓</a>
-            <a class="btn-secondary" href="#vip-pass">VIP Pass &amp; Order</a>
-          </div>
-        </div>
-      </section>
-
-      <!-- CHAPTER 2: 9-BAR EXTRACTION ZOOM -->
-      <section class="chapter-scene chapter-scene--right container" id="ch-2">
-        <div class="glass-panel">
-          <span class="eyebrow">CHAPTER 02 · MACRO CAMERA FLYTHROUGH</span>
-          <h2 class="chapter-heading">Calibrated at <em>9.0 Bar.</em></h2>
-          <p style="margin:0;color:var(--muted);">
-            As the user scrolls, the 3D camera swoops into the champagne-gold rim and dark obsidian glaze while 26 roasted single-origin beans lock into an accelerating spiral orbit.
-          </p>
-          <div class="telemetry-strip">
-            <div class="telemetry-box">
-              <strong>93.2°C</strong>
-              <span>Brew Temp</span>
-            </div>
-            <div class="telemetry-box">
-              <strong>28 sec</strong>
-              <span>Extraction</span>
-            </div>
-            <div class="telemetry-box">
-              <strong>Real time</strong>
-              <span>Mobile WebGL</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- CHAPTER 3: EXPLODED 3D DECONSTRUCTION -->
-      <div class="hold">
-        <section class="chapter-scene chapter-scene--split container" id="ch-3">
-          <div class="glass-panel glass-panel--wide">
-            <div style="max-width:520px;margin-bottom:0.8rem;">
-              <span class="eyebrow">CHAPTER 03 · ANATOMY OF A POUR</span>
-              <h2 class="chapter-heading">Every Layer <em>Suspended.</em></h2>
-            </div>
-            <div class="explode-grid">
-              <article class="explode-callout">
-                <span class="tag">LAYER 01 · CREMA CROWN</span>
-                <h3>Levitating Rosetta Pour</h3>
-                <p>High-gloss procedurally painted espresso crema lifts cleanly out of the ceramic vessel on scroll.</p>
-              </article>
-              <article class="explode-callout">
-                <span class="tag">LAYER 02 · KILN CERAMIC</span>
-                <h3>Double-Wall Vessel</h3>
-                <p>Matte-obsidian lathe porcelain with real HDR studio rim reflections and inlaid gold collar.</p>
-              </article>
-              <article class="explode-callout">
-                <span class="tag">LAYER 03 · BRASS RITUAL</span>
-                <h3>Sculpted Spoon &amp; Saucer</h3>
-                <p>Each physical piece responds independently along XYZ scroll coordinates before snapping back.</p>
-              </article>
-            </div>
-          </div>
-        </section>
-      </div>
-
-      <!-- CHAPTER 4: OVERHEAD STUDIO & MOOD MORPH -->
-      <section class="chapter-scene container" id="ch-4">
-        <div class="glass-panel">
-          <span class="eyebrow">CHAPTER 04 · DYNAMIC ATMOSPHERE RIG</span>
-          <h2 class="chapter-heading">Morning to <em>Velvet Night.</em></h2>
-          <p style="margin:0 0 1.1rem;color:var(--muted);">
-            Overhead architectural framing reveals the swirling bean constellation and volumetric steam rings while real-time PBR point lights shift seamlessly across daypart menus.
-          </p>
-          <div class="mood-bar" role="group" aria-label="Live 3D Lighting Controls">
-            <button type="button" class="mood-btn" data-mood="amber" aria-pressed="true">Amber</button>
-            <button type="button" class="mood-btn" data-mood="matcha" aria-pressed="false">Matcha</button>
-            <button type="button" class="mood-btn" data-mood="velvet" aria-pressed="false">Velvet</button>
-          </div>
-        </div>
-      </section>
-
-      <!-- CHAPTER 5: MAGNETIC REASSEMBLY -->
-      <section class="chapter-scene chapter-scene--right container" id="ch-5">
-        <div class="glass-panel">
-          <span class="eyebrow">CHAPTER 05 · MAGNETIC REASSEMBLY</span>
-          <h2 class="chapter-heading">Find your <em>morning ritual.</em></h2>
-          <p style="margin:0 0 1.25rem;color:var(--muted);">Browse the brunch menu and pair a single-origin espresso with a warm croissant.</p>
-          <a class="btn-primary" href="#depth-cards">See Signature Menu ↓</a>
-        </div>
-      </section>
-    </div>
-
-    <!-- FINALE: SIGNATURE MENU + 3D METALLIC PASS -->
-    <div class="finale-wrap">
-      <section id="depth-cards" class="container" style="padding-bottom:2rem;">
-        <span class="eyebrow">INTERACTIVE 3D MENU CARDS (MOVE / TAP TO TILT)</span>
-        <h2 style="font-size:clamp(2rem,4vw,3rem);color:#fff;">Tactile Signature Creations</h2>
-        <div class="cards-3d-grid">
-          <article class="card-3d" data-tilt="14">
-            <div class="glare"></div>
-            <span class="card-3d-price">1 690 Ft</span>
-            <img src="assets/hero-latte-3d.webp" width="960" height="640" alt="Obsidian Tulip Flat White" loading="lazy">
-            <div class="card-3d-body">
-              <h3>Obsidian Tulip Flat White</h3>
-              <p>Washed Guji espresso suspended in oat or jersey silk microfoam.</p>
-            </div>
-          </article>
-          <article class="card-3d" data-tilt="14">
-            <div class="glare"></div>
-            <span class="card-3d-price">2 290 Ft</span>
-            <img src="assets/croissant-espresso.webp" width="960" height="640" alt="Normandy Croissant &amp; Cortado" loading="lazy">
-            <div class="card-3d-body">
-              <h3>48h Croissant &amp; Cortado</h3>
-              <p>27 crispy butter layers paired with warm Ecuadorian cacao dust &amp; cortado.</p>
-            </div>
-          </article>
-          <article class="card-3d" data-tilt="14">
-            <div class="glare"></div>
-            <span class="card-3d-price">3 690 Ft</span>
-            <img src="assets/brunch-plate.webp" width="960" height="640" alt="Sunrise Sourdough Brunch" loading="lazy">
-            <div class="card-3d-body">
-              <h3>Sunrise Sourdough Flight</h3>
-              <p>Poached organic eggs, lime avocado mash &amp; iced Uji matcha tonic.</p>
-            </div>
-          </article>
-        </div>
-      </section>
-
-      <section id="vip-pass" class="container">
-        <div class="pass-section">
-          <div>
-            <span class="eyebrow">INTERACTIVE 3D PASS &amp; TABLE BOOKING</span>
-            <h2 style="font-size:clamp(1.9rem,3.6vw,2.7rem);color:#fff;margin-bottom:.65rem;">Gift Cards &amp; VIP Reservations Built to Convert</h2>
-            <p style="color:var(--muted);margin:0 0 1.35rem;">
-              Guests interact directly with your 3D coffee experience and metallic loyalty card on mobile, then tap straight into WhatsApp or Google Maps to book brunch.
-            </p>
-            <a class="btn-primary" href="https://wa.me/36303879841?text=Hi%20Sanatbek%2C%20I%20want%20the%20%E2%82%AC800%203D%20WebGL%20Cinema%20site%20for%20my%20business!" target="_blank" rel="noopener">Order This €800 Package →</a>
-          </div>
-          <div class="metallic-card-wrap">
-            <div class="metallic-card" data-tilt="20">
-              <div class="glare"></div>
-              <div class="chip"></div>
-              <div class="card-num">AURA · BLACK PASS</div>
-              <div class="card-meta">
-                <span>BUDAPEST CLUB</span>
-                <span>VALID 2026–2027</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-    </div>
-  </main>
-</body>
-</html>
+    <label>Pickup<select id="slot"><option>Pickup in 15 minutes</option><option>Pickup in 30 minutes</option><option>Pickup in 45 minutes</option></select></label>
+    <div class="row"><button id="edit" type="button">Change</button><button type="submit">Confirm demo order</button></div>
+  </form>
+  <div id="finish" hidden><p id="summary"></p><p>No order was sent. No payment was taken.</p><button id="done">Done</button></div>
+</dialog>
+</body></html>

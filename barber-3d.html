@@ -3,204 +3,52 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>KRONOS · Luxury Barbershop 3D Cinema (€800+ Flagship Demo)</title>
-  <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="cinema.css">
-  <style>
-    :root {
-      --aura-accent: #d8a752;
-      --aura-glow: rgba(216, 167, 82, 0.25);
-      --poster: url("assets/barber-interior.webp");
-    }
-  </style>
-  <script type="importmap">
-    { "imports": { "three": "./vendor/three.module.min.js" } }
-  </script>
-  <link rel="modulepreload" href="vendor/three.module.min.js">
-  <script type="module" src="barber-3d.js"></script>
+  <title>KRONOS · Services & prices · Budapest demo</title>
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="shop.css">
+  <script defer src="shop.js"></script>
 </head>
-<body class="aura-4d">
-  <div class="cinema-progress-track" aria-hidden="true">
-    <div class="cinema-progress-fill" id="scrollProgressBar"></div>
-  </div>
-  <div class="stage">
-    <canvas id="webgl3d" aria-hidden="true"></canvas>
-    <div id="webglFallback" class="webgl-fallback" aria-hidden="true"></div>
-  </div>
-
-  <header class="pitch-bar">
-    <div class="pitch-bar-inner">
-      <a class="studio-brand" href="./">
-        <span class="studio-dot" aria-hidden="true"></span>
-        <span>KRONOS · BARBER 3D CINEMA</span>
-      </a>
-      <nav class="pitch-nav" aria-label="Showcases">
-        <a class="nav-pill" href="./"><span class="long">← All Plans</span><span class="short">← Plans</span></a>
-        <a class="nav-pill" href="michelin-3d.html"><span class="long">Michelin 3D</span><span class="short">Dining</span></a>
-        <a class="nav-pill is-active" href="barber-3d.html"><span class="long">Barber 3D</span><span class="short">Barber</span></a>
-        <a class="nav-pill" href="kebab-3d.html"><span class="long">Turkish Grill 3D</span><span class="short">Grill</span></a>
-        <a class="nav-pill" href="tier-800.html"><span class="long">Coffee 3D</span><span class="short">Coffee</span></a>
-      </nav>
+<body class="barber">
+<header><a class="logo" href="#top">KRONOS</a><a href="./">← Studio demos</a></header>
+<main id="top">
+  <section class="hero">
+    <div><span class="kicker">Barbershop  /  Király utca, Budapest</span>
+      <h1>Sharp cuts.<em>Clean lines.</em></h1>
+      <p>Skin fades from 7 500 Ft. Pick a cut, a beard trim or a hot towel shave.</p>
+      <div class="actions"><a class="cta" href="#menu">Book a cut ↓</a><a href="barber-film.html">▷ 3D film · 14s</a></div>
     </div>
-  </header>
-
-  <div class="cinema-hud-bottom">
-    <div class="hud-pill" id="hudChapter">
-      <span class="hud-pill-dot" aria-hidden="true"></span>
-      <span id="hudChapterText">01 / 05 · HERITAGE SALON</span>
-    </div>
-    <button type="button" class="play-film-btn" id="playFilmBtn" aria-pressed="false">
-      ▶ Play film · 14s
-    </button>
-  </div>
-
-  <main class="aura-content">
-    <div class="cinema-story" id="cinemaStory">
-      <section class="chapter-scene container" id="ch-1">
-        <div class="glass-panel">
-          <span class="eyebrow">GENTLEMAN'S ATELIER · KIRÁLY &amp; OKTOGON · PLAN 3</span>
-          <h1 class="hero-4d-title">Sharp Craft, <em id="moodWord">Brass Precision.</em></h1>
-          <p class="hub-lead" style="margin:0 0 1.15rem;text-align:left;" id="moodDesc">Turn the brass pole, explore signature cuts and see prices before you book.</p>
-          <div class="mood-bar" role="group" aria-label="Lounge Lighting">
-            <button type="button" class="mood-btn" data-mood="brass" aria-pressed="true">Cognac</button>
-            <button type="button" class="mood-btn" data-mood="crimson" aria-pressed="false">Heritage</button>
-            <button type="button" class="mood-btn" data-mood="chrome" aria-pressed="false">Stealth</button>
-          </div>
-          <div class="contact-ctas">
-            <a class="btn-primary" href="#ch-2">Inspect Craft 3D ↓</a>
-            <a class="btn-secondary" href="#vip-pass">Book &amp; Pricing</a>
-          </div>
-        </div>
-      </section>
-
-      <section class="chapter-scene chapter-scene--right container" id="ch-2">
-        <div class="glass-panel">
-          <span class="eyebrow">CHAPTER 02 · MICRO-PRECISION ZOOM</span>
-          <h2 class="chapter-heading">Zero-Gap <em>Skin Fades.</em></h2>
-          <p style="margin:0;color:var(--muted);">
-            Real-time 3D camera swoop locks onto the spinning helical barber core and brushed champagne-brass crown while live booking metrics slide cleanly into view.
-          </p>
-          <div class="telemetry-strip">
-            <div class="telemetry-box"><strong>4.9 ★</strong><span>Google Maps</span></div>
-            <div class="telemetry-box"><strong>45 min</strong><span>Signature Cut</span></div>
-            <div class="telemetry-box"><strong>1-Tap</strong><span>Salonic Link</span></div>
-          </div>
-        </div>
-      </section>
-
-      <div class="hold">
-        <section class="chapter-scene chapter-scene--split container" id="ch-3">
-          <div class="glass-panel glass-panel--wide">
-            <div style="max-width:520px;margin-bottom:0.8rem;">
-              <span class="eyebrow">CHAPTER 03 · 3D ARCHITECTURAL EXPLODE</span>
-              <h2 class="chapter-heading">Glass, Brass &amp; <em>Steel.</em></h2>
-            </div>
-            <div class="explode-grid">
-              <article class="explode-callout">
-                <span class="tag">LAYER 01 · BRASS CROWN</span>
-                <h3>Top Finial &amp; Collar</h3>
-                <p>Machined metallic brass dome lifts skyward on scroll with studio specular sheen.</p>
-              </article>
-              <article class="explode-callout">
-                <span class="tag">LAYER 02 · HELICAL CORE</span>
-                <h3>Spinning Obsidian Helix</h3>
-                <p>Black, ivory &amp; brushed-gold spiral column separates from the outer crystal cylinder.</p>
-              </article>
-              <article class="explode-callout">
-                <span class="tag">LAYER 03 · ORBITING RINGS</span>
-                <h3>Precision Gyro Rings</h3>
-                <p>Twin champagne-brass rings expand outward before snapping magnetically back.</p>
-              </article>
-            </div>
-          </div>
-        </section>
-      </div>
-
-      <section class="chapter-scene container" id="ch-4">
-        <div class="glass-panel">
-          <span class="eyebrow">CHAPTER 04 · CUSTOM BRAND LIGHTING</span>
-          <h2 class="chapter-heading">Match Your <em>Interior.</em></h2>
-          <p style="margin:0 0 1.1rem;color:var(--muted);">
-            Every barbershop on Tram 4/6 has its own vibe — re-skin colors, lighting, and barber profiles in hours without touching static templates.
-          </p>
-          <div class="mood-bar" role="group" aria-label="Salon Lighting Rig">
-            <button type="button" class="mood-btn" data-mood="brass" aria-pressed="true">Brass</button>
-            <button type="button" class="mood-btn" data-mood="crimson" aria-pressed="false">Crimson</button>
-            <button type="button" class="mood-btn" data-mood="chrome" aria-pressed="false">Chrome</button>
-          </div>
-        </div>
-      </section>
-
-      <section class="chapter-scene chapter-scene--right container" id="ch-5">
-        <div class="glass-panel">
-          <span class="eyebrow">CHAPTER 05 · SALONIC &amp; WALK-IN FUNNEL</span>
-          <h2 class="chapter-heading">Choose <em>your cut.</em></h2>
-          <p style="margin:0 0 1.25rem;color:var(--muted);">Compare cuts, finishes and prices before choosing your next appointment.</p>
-          <a class="btn-primary" href="#barber-services">See Cuts &amp; Pricing ↓</a>
-        </div>
-      </section>
-    </div>
-
-    <div class="finale-wrap">
-      <section id="barber-services" class="container" style="padding-bottom:2rem;">
-        <span class="eyebrow">SERVICES, MASTER BARBERS &amp; STUDIO VIBE</span>
-        <h2 style="font-size:clamp(2rem,4vw,3rem);color:#fff;">Tailored Cuts &amp; Hot-Towel Rituals</h2>
-        <div class="cards-3d-grid">
-          <article class="card-3d" data-tilt="14">
-            <div class="glare"></div>
-            <span class="card-3d-price">7 500 Ft</span>
-            <img src="assets/barber-fade.webp" width="960" height="640" alt="Zero-Gap Skin Fade &amp; Styling" loading="lazy">
-            <div class="card-3d-body">
-              <h3>Precision Skin Fade &amp; Crop</h3>
-              <p>Detailed foil fade, shear crown sculpting, matte clay finish &amp; espresso on arrival.</p>
-            </div>
-          </article>
-          <article class="card-3d" data-tilt="14">
-            <div class="glare"></div>
-            <span class="card-3d-price">11 900 Ft</span>
-            <img src="assets/barber-interior.webp" width="960" height="640" alt="Heritage Barbershop Chair Full Package" loading="lazy">
-            <div class="card-3d-body">
-              <h3>Full Cut &amp; Hot Towel Shave</h3>
-              <p>Complete hair + beard architecture with eucalyptus steam wrap &amp; straight razor line-up.</p>
-            </div>
-          </article>
-          <article class="card-3d" data-tilt="14">
-            <div class="glare"></div>
-            <span class="card-3d-price">5 500 Ft</span>
-            <img src="assets/barber-chair-detail.webp" width="960" height="640" alt="Beard Sculpt &amp; Executive Chair" loading="lazy">
-            <div class="card-3d-body">
-              <h3>Executive Beard &amp; Balm</h3>
-              <p>Sharp jawline contouring, cold-stone soothing lotion &amp; organic argan beard oil.</p>
-            </div>
-          </article>
-        </div>
-      </section>
-
-      <section id="vip-pass" class="container">
-        <div class="pass-section">
-          <div>
-            <span class="eyebrow">READY FOR KIRÁLY UTCA / OKTOGON / BLAHA</span>
-            <h2 style="font-size:clamp(1.9rem,3.6vw,2.7rem);color:#fff;margin-bottom:.65rem;">Launch Your Studio Site in 48 Hours</h2>
-            <p style="color:var(--muted);margin:0 0 1.35rem;">
-              Connect directly to your existing Salonic / Fresha / Reservio calendar with zero monthly website hosting fees. Pick Plan 1 (€300), Plan 2 (€500 Maps Pro), or Plan 3 (€800 3D).
-            </p>
-            <a class="btn-primary" href="https://wa.me/36303879841?text=Hi%20Sanatbek%2C%20I%20want%20this%20Barbershop%20website%20for%20my%20shop!" target="_blank" rel="noopener">Order Barbershop Site →</a>
-          </div>
-          <div class="metallic-card-wrap">
-            <div class="metallic-card" data-tilt="20">
-              <div class="glare"></div>
-              <div class="chip"></div>
-              <div class="card-num">KRONOS · VIP MEMBER</div>
-              <div class="card-meta">
-                <span>BUDAPEST CLUB</span>
-                <span>UNLIMITED TRIM</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-    </div>
-  </main>
-</body>
-</html>
+    <img src="assets/barber-fade.webp" alt="Skin fade & crop" fetchpriority="high">
+  </section>
+  <section id="menu">
+    <span class="kicker">Demo · No live bookings</span>
+    <h2>Services & prices</h2>
+    <article class="product" data-price="7500">
+      <img src="assets/barber-fade.webp" alt="" loading="lazy">
+      <div><h3>Skin fade & crop</h3><small>45 min · Cut  fade and finish</small><b>7 500 Ft</b></div>
+      <button aria-label="Book Skin fade & crop">Book →</button>
+    </article>
+    <article class="product" data-price="11900">
+      <img src="assets/barber-interior.webp" alt="" loading="lazy">
+      <div><h3>Cut & hot towel shave</h3><small>75 min · Hair and beard</small><b>11 900 Ft</b></div>
+      <button aria-label="Book Cut & hot towel shave">Book →</button>
+    </article>
+    <article class="product" data-price="5500">
+      <img src="assets/barber-chair-detail.webp" alt="" loading="lazy">
+      <div><h3>Beard trim</h3><small>30 min · Shape and balm</small><b>5 500 Ft</b></div>
+      <button aria-label="Book Beard trim">Book →</button>
+    </article>
+  </section>
+  <button id="basket" hidden>Review order</button>
+</main>
+<footer><span>Budapest Web Studio · Concept</span><a href="./#plans">Website plans ↗</a></footer>
+<dialog id="checkout" aria-labelledby="title">
+  <div class="row"><span class="kicker">Demo · No real booking</span><button id="close" aria-label="Close">×</button></div>
+  <h2 id="title">Review</h2><p id="items"></p><strong id="total"></strong>
+  <form id="selection">
+    <label>Day<select id="date"></select></label>
+    <label>Time in Budapest<select id="slot"><option>10:00</option><option>12:30</option><option>15:00</option><option>17:30</option></select></label>
+    <div class="row"><button id="edit" type="button">Change</button><button type="submit">Confirm demo booking</button></div>
+  </form>
+  <div id="finish" hidden><p id="summary"></p><p>No booking was sent. No payment was taken.</p><button id="done">Done</button></div>
+</dialog>
+</body></html>

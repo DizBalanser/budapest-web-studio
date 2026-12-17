@@ -2,27 +2,32 @@
 
 const copy = {
   en: {
-    demos: "Explore demos ↓",
+    lead: "Menus, orders and bookings for Budapest restaurants, cafés and barbershops. From €300. Ask for a preview in 24 hours.",
+    t3Title: "Interactive 3D experience",
+    antalyaLink: "Open demo ↗",
+    starLink: "View site ↗",
+    antalya: "Browse the menu in three languages",
+    star: "Delivery, directions and a late-night menu",
+    line3: "Coffee, brunch and pickup orders",
+    work: "Selected work",
+    demos: "WhatsApp preview ↗",
     prices: "Compare plans",
     plans: "Compare plans",
-    work: "Explore the 3D demos",
     tag0: "Fine dining",
     line0: "Tasting menu and wine pairings",
     open0: "Open demo ↗",
     tag1: "Barbershop",
     line1: "Cuts, prices and appointments",
-    open1: "Open demo ↗",
+    open1: "Try booking ↗",
     tag2: "Turkish grill",
     line2: "Charcoal grill and group dining",
     open2: "Open demo ↗",
     tag3: "Specialty café",
-    line3: "Coffee, brunch and a VIP pass",
-    open3: "Open demo ↗",
+    open3: "Try pickup ↗",
     navAll: "3 Plans",
     eyebrow: "Budapest · Independent web studio",
     heroA: "Websites that",
     heroB: "bring guests in.",
-    lead: "Mobile menus and easy booking for Budapest restaurants, cafés and barbershops. From €300, with no monthly agency fees.",
     t1Badge: "PLAN 01 · LANDING + MENU",
     t1Time: "24–48 hours",
     t1Huf: "~120 000 Ft",
@@ -44,39 +49,43 @@ const copy = {
     t3Badge: "PLAN 03 · ELITE 3D CINEMA",
     t3Time: "5–7 days",
     t3Huf: "~320 000 Ft+",
-    t3Title: "Awwwards / Michelin 3D WebGL",
     t3Sub: "A custom 3D experience built around your signature dish, drink or service.",
-    t3F1: "Everything in Plan 02 + bespoke Three.js 3D WebGL hero sculpture",
-    t3F2: "Apple-style 5-act scroll explode & Play 14s Scroll Film mode",
-    t3F3: "Studio HDR lighting morph + 3D tilt dish/service cards",
+    t3F1: "Everything in Plan 02, plus a 3D model of your product",
+    t3F2: "A 14-second film guests can play on demand",
+    t3F3: "Interactive lighting and product cards",
     t3F4: "Interactive 3D without a video download",
-    t3Cta: "Explore 3D demos ↑",
+    t3Cta: "Watch the coffee demo ↗",
     ctaTitle: "Get a live preview in 24 hours",
-    ctaSub: "Sanatbek Zhamurzaev · CS @ ELTE Budapest · Direct Cash / Revolut · 50% upfront, 50% on launch.",
+    ctaSub: "Sanatbek Zhamurzaev · Budapest · 50% upfront, 50% on launch.",
     ctaWa: "WhatsApp Chat",
   },
   hu: {
-    demos: "Demók ↓",
+    lead: "Étlap, rendelés és időpontfoglalás budapesti vállalkozásoknak. 120 000 Ft-tól. Kérj előnézetet 24 órán belül.",
+    t3Title: "Interaktív 3D élmény",
+    antalyaLink: "Demó ↗",
+    starLink: "Weboldal ↗",
+    antalya: "Étlap három nyelven",
+    star: "Házhozszállítás, útvonal és éjszakai étlap",
+    line3: "Kávé, brunch és elviteles rendelés",
+    work: "Válogatott munkák",
+    demos: "Előnézet WhatsAppon ↗",
     prices: "Csomagok",
     plans: "Csomagok",
-    work: "3D bemutatók",
     tag0: "Gasztronómia",
     line0: "Kóstolómenü és borpárosítás",
     open0: "Demó megnyitása ↗",
     tag1: "Borbélyszalon",
     line1: "Hajvágás, árak és időpontok",
-    open1: "Demó megnyitása ↗",
+    open1: "Időpontfoglalás ↗",
     tag2: "Török grill",
     line2: "Faszenes grill és csoportos étkezés",
     open2: "Demó megnyitása ↗",
     tag3: "Kávézó",
-    line3: "Kávé, brunch és VIP-kártya",
-    open3: "Demó megnyitása ↗",
+    open3: "Elviteles rendelés ↗",
     navAll: "3 Csomag",
     eyebrow: "Budapest · Független webstúdió",
     heroA: "Weboldalak,",
     heroB: "amik vendéget hoznak.",
-    lead: "Mobil étlap és egyszerű foglalás budapesti éttermeknek, kávézóknak és borbélyoknak. 120 000 Ft-tól, havi ügynökségi díj nélkül.",
     t1Badge: "01. TERV · LANDING + ÉTLAP",
     t1Time: "24–48 óra",
     t1Huf: "~120 000 Ft",
@@ -98,15 +107,14 @@ const copy = {
     t3Badge: "03. TERV · ELIT 3D MOZI",
     t3Time: "5–7 nap",
     t3Huf: "~320 000 Ft+",
-    t3Title: "Awwwards / Michelin 3D WebGL",
     t3Sub: "Egyedi 3D élmény a különleges ételed, italod vagy szolgáltatásod köré építve.",
-    t3F1: "Minden a 02. Tervből + egyedi Three.js 3D WebGL főszobor",
-    t3F2: "Apple-stílusú 5 felvonásos 3D robbantott nézet + Automata Film",
-    t3F3: "Élő stúdió fényváltás + 3D billenő kártyák",
+    t3F1: "A 02. csomag tartalma és a terméked 3D modellje",
+    t3F2: "14 másodperces, gombnyomásra induló film",
+    t3F3: "Interaktív világítás és termékkártyák",
     t3F4: "Interaktív 3D videóletöltés nélkül",
-    t3Cta: "3D bemutatók ↑",
+    t3Cta: "Kávébemutató ↗",
     ctaTitle: "Élő előnézet 24 órán belül",
-    ctaSub: "Zhamurzaev Sanatbek · ELTE Informatika · Készpénz / Revolut · 50% előleg, 50% átadáskor.",
+    ctaSub: "Zhamurzaev Sanatbek · Budapest · 50% előleg, 50% átadáskor.",
     ctaWa: "WhatsApp Üzenet",
   },
 };
@@ -114,6 +122,17 @@ const copy = {
 function setLang(lang) {
   const dict = copy[lang] || copy.en;
   document.documentElement.lang = lang;
+  const hu = lang === 'hu';
+  for (const link of document.querySelectorAll('a[href^="https://wa.me/"]')) {
+    const plan = link.dataset.plan;
+    const topic = plan ? (hu ? 'A ' + plan + ' csomag érdekel.' : 'I am interested in the ' + plan + ' package.') : '';
+    const msg = hu ? 'Szia! ' + topic + ' Szeretnék egy előnézetet. A vállalkozásom neve: ' :
+      'Hi Sanatbek! ' + topic + ' Could I get a preview? My business is ';
+    const url = new URL(link.href);
+    url.searchParams.set('text',msg);
+    link.href = url.href;
+    if (plan) link.textContent = hu ? 'Érdekel a csomag ↗' : 'Ask about this plan ↗';
+  }
   document.querySelectorAll("[data-i18n]").forEach((el) => {
     const k = el.dataset.i18n;
     if (dict[k]) el.textContent = dict[k];
@@ -126,7 +145,7 @@ function setLang(lang) {
 document.querySelectorAll("[data-lang]").forEach((btn) => {
   btn.addEventListener("click", () => setLang(btn.dataset.lang));
 });
-setLang("en");
+setLang(navigator.language.startsWith("hu") ? "hu" : "en");
 
 const art = document.querySelectorAll(".feature-art img");
 const demos = document.querySelectorAll(".niche-card");
@@ -139,7 +158,7 @@ document.querySelectorAll(".selector button").forEach((button, index) => {
     art[active].classList.add("current");
     const demo = demos[active];
     preview.href = demo.querySelector("a").href;
-    preview.textContent = "0" + (active + 1) + " / 04　 " + demo.querySelector("h3").textContent.split(" ")[0] + " ↗";
+    preview.textContent = "0" + (active + 1) + " / 0" + demos.length + "　 " + demo.querySelector("h3").textContent.split(" ").slice(0,active<2?2:1).join(" ") + " ↗";
   };
 });
 for (const card of demos) {

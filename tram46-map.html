@@ -123,6 +123,23 @@
       border-color: rgba(56, 189, 248, 0.45);
       color: #bae6fd;
     }
+    .btn-sm.is-open-active {
+      background: #16a34a;
+      color: #ffffff;
+      border-color: #22c55e;
+    }
+    .open-pill {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+      white-space: nowrap;
+      display: inline-block;
+    }
+    .open-pill.is-open { background: rgba(22, 163, 74, 0.25); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.4); }
+    .open-pill.is-closed { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); }
+    .open-pill.is-unknown { background: rgba(148, 163, 184, 0.15); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.25); }
+    .open-pill.is-dead { background: rgba(71, 85, 105, 0.4); color: #94a3b8; border: 1px solid rgba(148, 163, 184, 0.3); }
 
     .search-input {
       flex: 1;
@@ -552,9 +569,10 @@
       </div>
 
       <div class="hud-row">
-        <input type="search" id="searchInput" class="search-input" placeholder="Поиск по названию или улице...">
-        <button type="button" class="btn-sm btn-gps" id="gpsBtn">📍 GPS</button>
-        <button type="button" class="btn-sm is-active" id="hotToggleBtn">🚫 Без сайта (106)</button>
+        <input type="search" id="searchInput" class="search-input" placeholder="Поиск...">
+        <button type="button" class="btn-sm btn-gps" id="gpsBtn">📍GPS</button>
+        <button type="button" class="btn-sm is-open-active" id="openNowBtn">🟢 Открыто</button>
+        <button type="button" class="btn-sm is-active" id="hotToggleBtn">🚫 Без сайта</button>
       </div>
 
       <div class="h-scroll" id="stopsBar" aria-label="Остановки 4/6"></div>
@@ -646,6 +664,7 @@
         { key: "followup",   label: "📞 Вернуться позже", short: "Вернуться",color: "#9333ea", bg: "rgba(147,51,234,0.25)" },
         { key: "rejected",   label: "❌ Отказ / Мимо",    short: "Отказ",    color: "#334155", bg: "rgba(51,65,85,0.45)" },
         { key: "won",        label: "💰 Сделка!",         short: "Сделка",   color: "#16a34a", bg: "rgba(22,163,74,0.28)" },
+        { key: "closed_biz", label: "⛔ Закрыто / Нет",   short: "Закрыто",  color: "#64748b", bg: "rgba(100,116,139,0.3)" },
       ];
       const STATUS_MAP = Object.fromEntries(STATUS_META.map(s => [s.key, s]));
 
@@ -693,11 +712,116 @@
       }
 
       const NO_SITE_TIERS = new Set(["TIER_S_NO_SITE", "TIER_A_SOCIAL_ONLY", "CUSTOM"]);
-      let tierMode = "no_site"; // "no_site" (106) | "zero_only" (76) | "all" (178)
+      let tierMode = "no_site"; // "no_site" | "zero_only" | "all"
+      let openNowOnly = true;
       let nicheFilter = "ALL";
       let statusFilter = "ALL";
       let searchQuery = "";
       let activeLeadId = null;
+
+      const DAY_IDX = { Su: 0, Mo: 1, Tu: 2, We: 3, Th: 4, Fr: 5, Sa: 6 };
+      function getBudapestNow() {
+        const parts = new Intl.DateTimeFormat("en-US", {
+          timeZone: "Europe/Budapest",
+          weekday: "short",
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: false,
+        }).formatToParts(new Date());
+        const map = Object.fromEntries(parts.map(p => [p.type, p.value]));
+        const wd = DAY_IDX[(map.weekday || "Mo").slice(0, 2)] ?? new Date().getDay();
+        const hh = Number(map.hour === "24" ? 0 : map.hour);
+        const mm = Number(map.minute);
+        return { day: wd, mins: hh * 60 + mm };
+      }
+
+      function expandDays(expr) {
+        if (!expr) return [0, 1, 2, 3, 4, 5, 6];
+        const days = new Set();
+        expr.split(",").forEach(part => {
+          const clean = part.trim();
+          const m = clean.match(/^([A-Za-z]{2})\s*-\s*([A-Za-z]{2})$/);
+          if (m && DAY_IDX[m[1]] !== undefined && DAY_IDX[m[2]] !== undefined) {
+            let cur = DAY_IDX[m[1]];
+            const end = DAY_IDX[m[2]];
+            for (let k = 0; k < 7; k++) {
+              days.add(cur);
+              if (cur === end) break;
+              cur = (cur + 1) % 7;
+            }
+          } else if (DAY_IDX[clean] !== undefined) {
+            days.add(DAY_IDX[clean]);
+          }
+        });
+        return days.size ? [...days] : [0, 1, 2, 3, 4, 5, 6];
+      }
+
+      function parseMinutes(hhmm) {
+        const [h, m] = hhmm.split(":").map(Number);
+        return h * 60 + m;
+      }
+
+      function fmtClose(endMin) {
+        const wrapped = endMin % 1440;
+        const h = String(Math.floor(wrapped / 60)).padStart(2, "0");
+        const m = String(wrapped % 60).padStart(2, "0");
+        return `${h}:${m}`;
+      }
+
+      function isDeadLead(lead) {
+        const st = getStatus(lead.id);
+        if (st === "closed_biz") return true;
+        return lead.op_status === "temp_closed" || lead.op_status === "perm_closed" || lead.op_status === "not_found";
+      }
+
+      function evaluateOpenNow(lead) {
+        if (isDeadLead(lead)) {
+          const deadLabel = lead.op_status === "temp_closed"
+            ? "⏸ Врем. закрыто"
+            : lead.op_status === "perm_closed"
+            ? "⛔ Закрыто навсегда"
+            : "⛔ Не найдено / Закрыто";
+          return { code: "dead", badge: deadLabel, cls: "is-dead" };
+        }
+        const raw = (lead.opening_hours || "").trim();
+        if (!raw) return { code: "unknown", badge: "⚪ Часы н/д", cls: "is-unknown" };
+        if (/^24\/7$/i.test(raw)) return { code: "open", badge: "🟢 24/7 Открыто", cls: "is-open" };
+
+        const now = getBudapestNow();
+        const prevDay = (now.day + 6) % 7;
+        let parsedAny = false;
+        let closeMatch = null;
+
+        // Split semicolon rules or comma-separated new-day rules ONLY after a time digit (keep "Tu-We,Su 12:00-02:00" intact)
+        const tokens = raw.split(/\s*;\s*|(?<=\d)\s*,\s*(?=[A-Z][a-z])/).map(s => s.trim()).filter(Boolean);
+        for (const rule of tokens) {
+          if (/\b(off|closed)\b/i.test(rule)) { parsedAny = true; continue; }
+          const m = rule.match(/^(?:([A-Za-z]{2}(?:[-,][A-Za-z]{2})*)\s+)?(.+)$/);
+          if (!m) continue;
+          const days = expandDays(m[1] || "");
+          const timePart = m[2];
+          const ranges = [...timePart.matchAll(/(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2}|\+)/g)];
+          if (!ranges.length) continue;
+          parsedAny = true;
+          for (const rg of ranges) {
+            const start = parseMinutes(rg[1]);
+            const end = rg[2] === "+" ? 1440 : parseMinutes(rg[2]);
+            if (end > start) {
+              if (days.includes(now.day) && now.mins >= start && now.mins < end) {
+                closeMatch = fmtClose(end);
+              }
+            } else {
+              // Overnight slot e.g. 10:00-04:00 or 19:00-02:00
+              if (days.includes(now.day) && now.mins >= start) closeMatch = fmtClose(end);
+              if (days.includes(prevDay) && now.mins < end) closeMatch = fmtClose(end);
+            }
+          }
+        }
+
+        if (!parsedAny) return { code: "unknown", badge: "⚪ Часы н/д", cls: "is-unknown" };
+        if (closeMatch !== null) return { code: "open", badge: `🟢 До ${closeMatch}`, cls: "is-open" };
+        return { code: "closed_now", badge: "🔴 Закрыто сейчас", cls: "is-closed" };
+      }
 
       function haversineM(lat1, lon1, lat2, lon2) {
         const R = 6371000;
@@ -818,6 +942,7 @@
           { group: "niche", val: "Barbershop", label: "💈 Barber" },
           { group: "status", val: "ALL", label: "Все статусы" },
           ...STATUS_META.map(s => ({ group: "status", val: s.key, label: s.label })),
+          { group: "status", val: "dead_all", label: "⛔ Закрытые / Убранные" },
         ];
         items.forEach(it => {
           const active = (it.group === "niche" ? nicheFilter === it.val : statusFilter === it.val);
@@ -834,18 +959,31 @@
         });
       }
 
-      function filteredSortedLeads() {
+      function filteredSortedLeads(ignoreOpenFilter = false) {
         const q = searchQuery.trim().toLowerCase();
         return allLeads()
-          .map(l => ({ ...l, liveDist: haversineM(state.here.lat, state.here.lon, l.lat, l.lon) }))
+          .map(l => ({
+            ...l,
+            liveDist: haversineM(state.here.lat, state.here.lon, l.lat, l.lon),
+            openInfo: evaluateOpenNow(l),
+          }))
           .filter(l => {
             const st = getStatus(l.id);
+            const dead = l.openInfo.code === "dead";
+            if (statusFilter === "dead_all") {
+              if (!dead) return false;
+            } else if (statusFilter !== "closed_biz") {
+              if (dead) return false;
+            }
             if (st === "todo") {
               if (tierMode === "no_site" && !NO_SITE_TIERS.has(l.tier)) return false;
               if (tierMode === "zero_only" && l.tier !== "TIER_S_NO_SITE" && l.tier !== "CUSTOM") return false;
             }
+            if (!ignoreOpenFilter && openNowOnly && statusFilter === "ALL") {
+              if (l.openInfo.code !== "open") return false;
+            }
             if (nicheFilter !== "ALL" && l.niche !== nicheFilter) return false;
-            if (statusFilter !== "ALL" && st !== statusFilter) return false;
+            if (statusFilter !== "ALL" && statusFilter !== "dead_all" && st !== statusFilter) return false;
             if (q && !(l.name + " " + l.address + " " + l.nearest_stop).toLowerCase().includes(q)) return false;
             return true;
           })
@@ -855,14 +993,31 @@
       function renderStats() {
         let visited = 0, interested = 0, won = 0;
         Object.values(state.statuses).forEach(st => {
-          if (st && st !== "todo") visited++;
+          if (st && st !== "todo" && st !== "closed_biz") visited++;
           if (st === "interested" || st === "followup") interested++;
           if (st === "won") won++;
         });
         document.getElementById("statsPill").textContent = `Пройдено ${visited} · 🔥 ${interested} · 💰 ${won}`;
       }
 
+      function updateFilterButtons() {
+        const allActiveCount = filteredSortedLeads(true).length;
+        const openBtn = document.getElementById("openNowBtn");
+        openBtn.classList.toggle("is-open-active", openNowOnly);
+        openBtn.textContent = openNowOnly ? "🟢 Открыто" : "🕒 Все часы";
+
+        const hotBtn = document.getElementById("hotToggleBtn");
+        const labels = {
+          no_site: `🚫 Без сайта (${allActiveCount})`,
+          zero_only: `🔥 Строго 0 (${allActiveCount})`,
+          all: `Все (${allActiveCount})`,
+        };
+        hotBtn.classList.toggle("is-active", tierMode !== "all");
+        hotBtn.textContent = labels[tierMode];
+      }
+
       function renderLeads() {
+        updateFilterButtons();
         leadsLayer.clearLayers();
         const listEl = document.getElementById("leadsList");
         listEl.innerHTML = "";
@@ -871,13 +1026,26 @@
         document.getElementById("listTitle").innerHTML =
           `Рядом <span class="sheet-sub">${near500} в 500м · всего ${items.length}</span>`;
 
+        if (!items.length && openNowOnly) {
+          const allActive = filteredSortedLeads(true).filter(x => x.liveDist <= 800).length;
+          const emptyCard = document.createElement("div");
+          emptyCard.style.cssText = "padding:14px;text-align:center;color:#cbd5e1;font-size:13px;";
+          emptyCard.innerHTML = `Сейчас нет подтверждённых открытых мест по фильтрам.<br><button type="button" class="btn-sm is-active" style="margin-top:8px;" id="showAllHoursFallback">Показать все активные (${allActive} в 800м)</button>`;
+          listEl.appendChild(emptyCard);
+          emptyCard.querySelector("#showAllHoursFallback").onclick = () => {
+            openNowOnly = false;
+            renderLeads();
+          };
+          return;
+        }
+
         items.forEach(lead => {
           const st = getStatus(lead.id);
           const stMeta = STATUS_MAP[st];
           const color = getPinColor(lead);
           const emoji = NICHE_EMOJI[lead.niche] || "📍";
           const markerEmoji = st === "todo" ? emoji : stMeta.label.split(" ")[0];
-          const opacity = st === "rejected" ? 0.52 : 1;
+          const opacity = st === "rejected" || lead.openInfo.code === "dead" ? 0.52 : 1;
 
           const icon = L.divIcon({
             className: "",
@@ -894,7 +1062,7 @@
           row.setAttribute("role", "button");
           row.setAttribute("tabindex", "0");
           row.className = "lead-row";
-          row.style.opacity = st === "rejected" ? "0.6" : "1";
+          row.style.opacity = st === "rejected" || lead.openInfo.code === "dead" ? "0.6" : "1";
           const notePreview = state.notes[lead.id] ? ` · 📝 ${state.notes[lead.id]}` : "";
           const tierTxt = (TIER_INFO[lead.tier] || TIER_INFO.CUSTOM).text;
           row.innerHTML = `
@@ -902,6 +1070,9 @@
             <div class="lead-main">
               <div class="lead-name">${escapeHtml(lead.name)}</div>
               <div class="lead-meta">${tierTxt}${lead.address ? " · " + escapeHtml(lead.address) : ""}${escapeHtml(notePreview)}</div>
+              <div style="margin-top:3px;display:flex;gap:5px;align-items:center;flex-wrap:wrap;">
+                <span class="open-pill ${lead.openInfo.cls}">${escapeHtml(lead.openInfo.badge)}</span>
+              </div>
             </div>
             <div class="lead-right">
               <span class="dist-tag">${lead.liveDist} м · ${walkMin}м</span>
@@ -938,13 +1109,17 @@
         document.getElementById("mName").textContent = lead.name;
         document.getElementById("mSub").textContent = `${NICHE_EMOJI[lead.niche] || ""} ${lead.niche} · ${dist} м (~${walkMin} мин пешком от «${state.here.label}»)`;
 
+        const openInfo = evaluateOpenNow(lead);
         document.getElementById("mTags").innerHTML = `
           <span class="badge" style="border-color:${tier.color};color:#fff">${tier.text}</span>
+          <span class="open-pill ${openInfo.cls}">${escapeHtml(openInfo.badge)}</span>
           <span class="badge">${escapeHtml(lead.verified_status || "Проверено")}</span>
         `;
 
         const infoParts = [];
         infoParts.push(`<div>📍 <b>Адрес:</b> ${escapeHtml(lead.address || "По координатам у " + (lead.nearest_stop || state.here.label))}</div>`);
+        if (lead.opening_hours) infoParts.push(`<div>🕒 <b>Часы работы:</b> ${escapeHtml(lead.opening_hours)}</div>`);
+        if (lead.g_note) infoParts.push(`<div>🗺 <b>Сверка:</b> ${escapeHtml(lead.g_note)}</div>`);
         if (lead.phone) infoParts.push(`<div>📞 <b>Телефон:</b> <a href="tel:${escapeHtml(lead.phone)}">${escapeHtml(lead.phone)}</a></div>`);
         if (lead.final_url && lead.final_url !== "NONE") {
           infoParts.push(`<div>🔗 <b>Текущая ссылка:</b> <a href="${escapeHtml(lead.final_url)}" target="_blank" rel="noopener">${escapeHtml(lead.final_url)}</a></div>`);
@@ -1034,21 +1209,19 @@
         setTimeout(() => map.invalidateSize(), 240);
       };
 
-      // Search & Hot Toggle
+      // Search, Open Now Toggle & Hot Toggle
       document.getElementById("searchInput").addEventListener("input", e => {
         searchQuery = e.target.value;
         renderLeads();
       });
-      const TIER_BUTTON_LABELS = {
-        no_site: "🚫 Без сайта (106)",
-        zero_only: "🔥 Строго 0 (76)",
-        all: "Все (178)",
+      document.getElementById("openNowBtn").onclick = () => {
+        openNowOnly = !openNowOnly;
+        renderLeads();
+        toast(openNowOnly ? "Фильтр: только открытые сейчас" : "Показаны все активные часы");
       };
       const hotBtn = document.getElementById("hotToggleBtn");
       hotBtn.onclick = () => {
         tierMode = tierMode === "no_site" ? "zero_only" : tierMode === "zero_only" ? "all" : "no_site";
-        hotBtn.classList.toggle("is-active", tierMode !== "all");
-        hotBtn.textContent = TIER_BUTTON_LABELS[tierMode];
         renderLeads();
       };
 

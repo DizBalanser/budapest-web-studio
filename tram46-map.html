@@ -874,6 +874,7 @@
       function isDeadLead(lead) {
         const st = getStatus(lead.id);
         if (st === "closed_biz") return true;
+        if (st === "visited" || st === "interested" || st === "followup" || st === "won") return false;
         return lead.op_status === "temp_closed" || lead.op_status === "perm_closed" || lead.op_status === "not_found";
       }
 
@@ -1075,14 +1076,15 @@
             const dead = l.openInfo.code === "dead";
             if (statusFilter === "dead_all") {
               if (!dead) return false;
-            } else if (statusFilter !== "closed_biz") {
+            } else if (statusFilter === "ALL") {
               if (dead) return false;
             }
             if (st === "todo") {
               if (tierMode === "no_site" && !NO_SITE_TIERS.has(l.tier)) return false;
               if (tierMode === "zero_only" && l.tier !== "TIER_S_NO_SITE" && l.tier !== "CUSTOM") return false;
             }
-            if (!ignoreOpenFilter && openNowOnly && statusFilter === "ALL") {
+            const isWarmVisit = st === "visited" || st === "interested" || st === "followup" || st === "won";
+            if (!ignoreOpenFilter && openNowOnly && statusFilter === "ALL" && !isWarmVisit) {
               if (l.openInfo.code !== "open") return false;
             }
             if (nicheFilter !== "ALL" && l.niche !== nicheFilter) return false;

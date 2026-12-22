@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#fff2d5"><title>Gasztro Ház • Lángos Budapest — Demo</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800;900&family=DM+Sans:wght@500;700;900&display=swap');
+*{box-sizing:border-box}html{scroll-behavior:smooth;--red:#b62615;--cream:#fff2d5;--ink:#281915}body{margin:0;background:var(--cream);color:var(--ink);font:500 16px 'DM Sans',Arial,sans-serif}a,button{color:inherit;text-decoration:none;cursor:pointer;font:inherit}button{background:none;border:0}header,section,footer{width:min(90%,1190px);margin:auto}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}header{height:80px}strong{font:bold italic 29px Georgia;letter-spacing:-1.6px;color:var(--red)}#lang{font-weight:bold;border:1px solid;border-radius:30px;padding:7px 15px}.check{height:20px;background:repeating-conic-gradient(var(--red) 0 25%,transparent 0 50%) 50%/20px 20px}
+main{background:var(--red);color:var(--cream)}section{padding:50px 0}.hero{display:grid;grid-template-columns:46% 52%;gap:2%;align-items:center}h1,h2,h3{font:900 clamp(74px,12vw,162px)/.86 'Barlow Condensed',Impact,sans-serif;text-transform:uppercase;letter-spacing:-.03em;margin:12px 0 24px}h1 span{display:block;font:italic bold .46em/.9 Georgia;text-transform:none;color:#ffd46b;letter-spacing:-.06em}small{font-size:12px;font-weight:900;letter-spacing:1.6px;text-transform:uppercase}.btn{display:inline-flex;align-items:center;justify-content:center;padding:15px 22px;background:#ffd46b;color:var(--ink);border-radius:40px;font-weight:900;gap:15px}.btn:hover{background:white}nav{display:flex;gap:18px;align-items:center;margin-top:22px;font-weight:bold}figure{margin:0;position:relative}img{display:block;width:100%;aspect-ratio:1.25;object-fit:cover;border-radius:50% 50% 16px 16px;border:3px solid var(--cream);background:#8c2016}figcaption{padding:14px 0 0;font-weight:700}figcaption button{border:1px solid;border-radius:50%;width:43px;height:43px;font-size:23px}figcaption button:hover{background:#ffffff33}#caption{flex:1;text-align:center}h2{font-size:clamp(54px,7vw,100px);color:var(--red)}#list{display:grid;grid-template-columns:1fr 1fr;gap:0 40px;margin:26px 0}#list button{border-top:1px solid #28191555;text-align:left;padding:13px 0;font-weight:700}#list button[aria-pressed=true],#list button:hover{color:var(--red)}#list img{border:0;width:74px;border-radius:12px;aspect-ratio:1}#list span{flex:1}#list b{white-space:nowrap}aside{background:var(--ink);color:var(--cream)}h3{font-size:clamp(42px,6vw,78px)}footer{padding:28px 0;font-size:13px}footer a{text-decoration:underline}
+@media(max-width:760px){header{height:60px}strong{font-size:24px}.hero,#list{grid-template-columns:100%;gap:0}.hero{padding:26px 0 22px}h1{font-size:min(24vw,125px);margin:8px 0 14px}nav{margin:15px 0 23px}.btn{padding:13px 19px}section{padding:32px 0}figure img{aspect-ratio:1.46;border-radius:100px 100px 14px 14px}aside section.row{display:block}#list img{width:58px}#list button{font-size:15px}footer{flex-wrap:wrap}small{font-size:11px}}
+</style></head>
+<body><header><strong>Gasztro Ház ✳</strong><button id="lang">EN</button></header><div class="check"></div>
+<main><section class="hero"><div><small>Budapest ✳ Erzsébet krt. 15.</small><h1>Lángos<span id="tag"></span></h1>
+<nav><a class="btn" href="#menu" id="eat"></a><a href="https://maps.app.goo.gl/2NZ9cFseeFxKhQjR9" id="go"></a></nav></div>
+<figure><img id="photo" fetchpriority="high" alt=""><figcaption class="row"><button id="prev" aria-label="Previous">←</button><span id="caption" aria-live="polite"></span><button id="next" aria-label="Next">→</button></figcaption></figure></section></main>
+<section id="menu"><small>01 — 08 / Gasztro Ház</small><h2 id="title"></h2><p id="prices"></p><div id="list"></div><a class="btn" href="https://wolt.com/hu/hun/budapest/restaurant/gasztro-haz" id="order"></a></section>
+<aside><section class="row"><div><small>1073 Budapest • VII.</small><h3>Erzsébet krt. 15.</h3></div><a class="btn" href="https://maps.app.goo.gl/2NZ9cFseeFxKhQjR9" id="map"></a></section></aside>
+<footer>Budapest Web Studio • Demo <a href="https://wolt.com/hu/hun/budapest/restaurant/gasztro-haz">Menu &amp; photos © Gasztro Ház / Wolt</a></footer>
+<script>
+const items=[
+['Sajtos-tejfölös','Cheese & sour cream','4 000','6b059da8679998e0bc35ba06'],
+['Sima','Plain','2 790','6b059d9c679998e0bc35b9fa'],
+['Tejfölös','Sour cream','3 400','6b059dfcd8eb3ac392f8e706'],
+['Sajtos','Cheese','3 400','6b05991200959e7daa2e7a9d'],
+['Pirított hagymás','Fried onion','4 500','6b059941679998e0bc35b7fc'],
+['Chorizós','Chorizo','4 900','6b05994700959e7daa2e7abc'],
+['Csípős','Hot & spicy','5 600','6b059df061b6be60164082ca'],
+['Nutellás','Nutella','4 900','6b059918679998e0bc35b7ef']]
+const el=id=>document.getElementById(id),pic=(i,w)=>'https://imageproxy.wolt.com/assets/'+items[i][3]+'?w='+w
+let en=0,index=0
+function show(i){index=(i+8)%8;el('photo').src=pic(index,1100);el('photo').alt=el('caption').textContent=items[index][en];Array.from(el('list').children).forEach((b,j)=>b.setAttribute('aria-pressed',j===index))}
+function render(){
+document.documentElement.lang=en?'en':'hu'
+for(const [id,hu,eng] of [['lang','EN','HU'],['tag','a körúton','on the boulevard'],['eat','Étlap ↓','Menu ↓'],['go','Útvonal ↗','Directions ↗'],['title','Lángosaink','Our lángos'],['prices','Wolt-árak. A helyszíni árak eltérhetnek.','Wolt prices. In-store prices may vary.'],['order','Rendelés a Wolton ↗','Order on Wolt ↗'],['map','Google Térkép ↗','Google Maps ↗']])el(id).textContent=en?eng:hu
+el('list').replaceChildren()
+items.forEach((v,i)=>{const b=document.createElement('button');b.className='row';b.innerHTML='<img loading="lazy" alt="" src="'+pic(i,180)+'"><span>'+v[en]+'</span><b>'+v[2]+' Ft</b>';b.onclick=()=>{show(i);el('photo').scrollIntoView({block:'center'})};el('list').append(b)})
+show(index)}
+el('lang').onclick=()=>{en=1-en;render()};el('next').onclick=()=>show(index+1);el('prev').onclick=()=>show(index-1);render()
+</script></body></html>
